@@ -18,7 +18,9 @@
 :root{color-scheme:light;--bg:#fff6e6;--dot:#f3dcc0;--card:#fff;--line:#a0521d;--ink:#4a2510;--sub:#7a5a46;--pink:#ff5f73;--yel:#ffd93b;--ok:#7ccf9a;--okink:#1f7a4a;--shadow:#e8cfae;--empty:#f3e6d4}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:18px 18px;color:var(--ink);font:18px/1.85 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.4;margin:0;font-weight:900;text-wrap:balance}
+h1,h2,h3{line-height:1.4;margin:0;font-weight:900}
+body{line-break:strict;text-wrap:pretty}
+h2,h3,.h3,.bt,.item b,.lbl b,.menu b,.nextmini b,.roadhd b,.swq b{word-break:keep-all;overflow-wrap:anywhere}
 button,input,select{font:inherit;color:inherit}
 a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -204,6 +206,9 @@ input,select{min-height:52px;border-radius:12px;border:2px solid var(--line);pad
 .whois b{font-size:24px;color:var(--pink)}
 .c6{background:#e7dcff}
 .menu a.askcard{border-style:dashed;box-shadow:none}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box;text-align:left;line-height:1.4}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+label{min-width:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:16px}
 .chk input{width:28px;height:28px;min-height:0;flex:none;margin-top:2px;accent-color:var(--pink)}
