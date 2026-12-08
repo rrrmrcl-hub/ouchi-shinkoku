@@ -52,7 +52,7 @@ header{max-width:560px;margin:auto;padding:calc(4px + env(safe-area-inset-top)) 
 </style>
 <header>
   <a class="logo" href="#home"><h1><img src="logo.png" width="1774" height="887" alt="ミミちゃんのおうちで申告"></h1></a>
-  <div class="whowrap"><b>だれの申告をする？</b><div class="who" id="who" role="group" aria-label="だれの申告"></div></div>
+  <div class="whowrap"><b>だれの申告をする？</b><div class="who" id="who" role="group" aria-label="だれの申告"></div><div id="swask" aria-live="polite"></div></div>
 </header>
 
 <style>
@@ -189,6 +189,13 @@ input,select{min-height:52px;border-radius:12px;border:2px solid var(--line);pad
 .tools a{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;font-size:14px;font-weight:700;text-align:center;line-height:1.4}
 .tools img{width:48px;height:48px;object-fit:contain}
 .tools small{color:#d6455a;font-size:12px}
+.hint{font-size:13px;font-weight:500;color:var(--sub);line-height:1.6}
+.cp .lb{font-size:14px;color:var(--sub);flex:1}
+.role{margin:0;font-size:13px;color:var(--sub);background:#fffaf0;border-radius:14px;padding:12px 14px;line-height:1.8}
+.reading{background:#fff1b3!important;border-radius:8px;box-shadow:0 0 0 4px #fff1b3}
+.swq{margin-top:4px;background:#fff;border:3px solid var(--pink);border-radius:18px;padding:14px;display:grid;gap:12px}
+.swq.dad{border-color:#3d7fd1}.swq.dad .btn.main{background:#3d7fd1;border-color:#3d7fd1;box-shadow:0 4px 0 #2b5fa3}
+.swq b{font-size:17px}
 .calnote{margin:-10px 0 0;font-size:13px;color:var(--sub);text-align:center}
 .whois{background:#fff;border:3px dashed var(--line);border-radius:18px;padding:12px 16px;text-align:center;font-size:18px;font-weight:700}
 .whois b{font-size:24px;color:var(--pink)}
@@ -255,7 +262,7 @@ const GUIDE=[
  ["計算結果をたしかめる",["戻ってくる金額などを確認する","迷ったら「入力データを一時保存する」ボタンで保存する","税理士さんに相談する"]],
  ["住民税と口座を入れる",["住民税の質問に答える","振込先に、{w}本人名義の口座を入れる"]],
  ["送信する",["もう一度カードを読み取る","送信用の暗証番号（英数字）を入れる","送信する"]],
- ["送れたか確かめる",["送信のあとに出る「送信結果」の画面を見る","送れたことを確認する","控えを保存しただけでは、送れたかはわからない"]],
+ ["送れたか確かめる",["送信のあとに出る「送信結果」の画面を見る","「送信が完了しました」などの表示を確認する","エラーが出たときは、まだ送れていないかもしれない（税理士さんに相談）","あとで、e-Taxの「メッセージボックス」に届く受信通知でも確認できる","控えを保存しただけでは、送れたかはわからない"]],
  ["控えを保存する",["「申告書の控え」（PDF）を開く","iPhoneの「ファイル」に保存する"]]
 ];
 const DONE=[
@@ -323,7 +330,8 @@ home(){
   return `<a href="#${x.id}" class="stop${d?" ok":""}${now?" now":""}"><span class="dot">${d?"✓":i+1}</span><span class="lbl"><b>${x.name}</b>${st}</span></a>`}).join("")}
   <div class="goal"><img src="st/house.png" alt=""><b>ゴール！申告おわり</b></div></nav>
  <div class="tools"><a href="#ask"><img src="st/question.png" alt="">わからない<br>ことメモ${q?`<small>${q}件</small>`:""}</a><a href="#photos"><img src="st/tax.png" alt="">書類の写真</a><a href="ouchi-shinkoku.ics"><img src="st/calendar.png" alt="">カレンダー<br>に入れる</a></div>
- <p class="calnote">カレンダーには、1月15日・2月16日・3月8日の予定が入ります</p>`},
+ <p class="calnote">カレンダーには、1/15・2/10・2/16・3/8・3/15の予定が入ります</p>
+ <p class="role">ミミちゃんは、申告のお手伝いをするアプリです。税金の計算や申告書の送信は、国税庁のサイトで行います。</p>`},
 prep(){return `<h2>1. はじめの準備</h2><p class="lead">${P[who]}の分。終わったところを押して印を付けます。</p>
  ${say("ここは一回だけ！あわてなくて大丈夫だよ。","st/books")}${dadTip()}${checklist("prep",PREP)}
  ${tip(box("暗証番号に気をつけてね",["紙やこのアプリには書かない",...PIN]),"st/idea","warn")}${nav("home","docs","次は書類チェック")}`},
@@ -339,27 +347,29 @@ guide(){
  ${card&&!fin?tip(box("暗証番号に気をつけてね",PIN),"st/idea","warn"):""}
  <div class="nav"><button class="btn" id="gb" ${g0===0?"disabled":""}>ひとつ前へ</button>${fin?`<a class="btn main" href="#done">おわったら へ</a>`:`<button class="btn main" id="gn">できた！</button>`}</div>
  <div class="nav"><a class="btn" href="#photos">書類の写真を見る</a><a class="btn" href="#ask">わからないことメモ</a></div>
+ ${tip(box("途中でやめるときは",["ミミちゃんのチェックでは、申告の入力は保存されない","国税庁の画面の「入力データを一時保存する」で保存する","続きは、国税庁の画面で保存したデータを読み込んで再開する"]),"st/idea","warn")}
  ${tip("画面の言葉は、年によって少し変わることがあります。似た言葉のボタンを選んでね。","st/question")}`},
 memo(){
  const m=memo(),fin=store.get(who+"-memodone",false);
  const opt=v=>Object.keys(P).map(k=>`<option value="${k}"${k===v?" selected":""}>${P[k]}</option>`).join("");
  return `<h2>4. 医療費メモ</h2><p class="lead">病院・薬局で払ったお金のうち、マイナポータルで自動で入らない分だけ書きます。</p>
  ${say("整骨院、はり・きゅう、通院のタクシー代などをここに書いておこうね。","mimi/write")}
- ${tip(box("医療費は、払った人の申告に入れる",["実際にお金を払った人の申告で、医療費控除を受ける","お父さんの医療費をお母さんの申告に入れてよいかは、税理士さんに確認する"]),"st/question","warn")}
+ ${tip(box("医療費は、払った人の申告に入れる",["自分、または生計が同じ家族のために、自分が払った医療費が対象","お父さんの医療費でも、お母さんが払ったなら、お母さんの申告に入れられることがある","どちらに入れるかは、税理士さんに確認する"]),"st/question","warn")}
  <section class="card ocr"><b class="bt">レシートから読み取る</b>
  <label class="btn main ocrbtn" for="rf">レシート・領収書を撮る</label>
  <input type="file" id="rf" accept="image/*" class="vh">
- ${ul(["明るい場所で、まっすぐ撮る","読み取った内容は、下の入力らんに入る","まちがいがないか、かならず見て直す","写真はスマホの外に送られない"])}
+ ${ul(["明るい場所で、まっすぐ撮る","読み取った内容は、下の入力らんに入る","まちがいがないか、かならず見て直す","医療費控除の対象かどうかは、ミミちゃんには判断できない（迷ったら税理士さんへ）","写真はスマホの外に送られない"])}
  <div id="ost" class="ost" aria-live="polite"></div></section>
  <form id="mf" class="card"><label>日付<input type="date" id="md" required></label>
  <label>病院・薬局の名前<input id="mn" required placeholder="例：さくら整骨院" autocomplete="off"></label>
  <label>種類<select id="mk"><option>診療・治療</option><option>医薬品購入</option><option>介護保険サービス</option><option>その他の医療費（交通費など）</option></select></label>
  <div class="two"><label>誰の医療費？<select id="mw">${opt(who)}</select></label><label>払った人<select id="mp">${opt(who)}</select></label></div>
  <label>金額（円）<input id="ma" type="number" inputmode="numeric" min="1" required></label>
+ <label>保険などで戻った金額（円）<input id="mh" type="number" inputmode="numeric" min="0" placeholder="なければ空のまま"><small class="hint">医療保険の給付金や高額療養費など。申告では差し引きます</small></label>
  <label class="chk"><input type="checkbox" id="mq">医療費控除に入るかわからない（あとで税理士さんに聞く）</label>
  <button class="btn sub" type="submit">メモに追加</button></form>
  <div class="card total"><b>合計</b><img src="st/money.png" alt=""><span>${yen(memoTotal())}</span></div>
- <div class="rows">${m.length?m.map((r,i)=>askDel==="memo:"+i?confirmRow("memo:"+i,`「${esc(r.n)}」${yen(r.a)}`):`<div class="row"><div>${esc(r.d)}　${esc(r.n)}<br><small>${esc(r.k)}${r.w?`／${P[r.w]||""}の医療費・${P[r.p]||""}が払った`:""}</small>${r.q?`<br><span class="tag">入るかわからない</span>`:""}</div><span class="yen">${yen(r.a)}</span><button data-del="memo:${i}" aria-label="${esc(r.n)}のメモを消す">✕</button></div>`).join(""):`<div class="empty"><img src="st/sleep.png" alt="">まだメモはありません</div>`}</div>
+ <div class="rows">${m.length?m.map((r,i)=>askDel==="memo:"+i?confirmRow("memo:"+i,`「${esc(r.n)}」${yen(r.a)}`):`<div class="row"><div>${esc(r.d)}　${esc(r.n)}<br><small>${esc(r.k)}${r.w?`／${P[r.w]||""}の医療費・${P[r.p]||""}が払った`:""}</small>${r.h?`<br><small>保険などで戻った金額：${yen(r.h)}</small>`:""}${r.q?`<br><span class="tag">入るかわからない</span>`:""}</div><span class="yen">${yen(r.a)}</span><button data-del="memo:${i}" aria-label="${esc(r.n)}のメモを消す">✕</button></div>`).join(""):`<div class="empty"><img src="st/sleep.png" alt="">まだメモはありません</div>`}</div>
  <button class="btn ${fin?"":"main"}" id="mdone">${fin?"メモの書き足しを再開する":"メモはこれでおしまい"}</button>
  ${sumBlock(m)}
  <div class="note">申告の「足りない分を入れる」で、このメモを見ながら入力します。領収書は捨てずにとっておいてね。</div>`},
@@ -380,19 +390,21 @@ photos(){
  ${say("届いた書類は、ここに撮っておくと安心だよ。","st/mail")}
  <section class="card ocr"><label>どの書類？<select id="pl">${DOCS.map(d=>`<option>${esc(fill(d[0]))}</option>`).join("")}<option>その他</option></select></label>
  <label class="btn main ocrbtn" for="pf">書類を撮って保存する</label><input type="file" id="pf" accept="image/*" class="vh">
- ${ul(["写真はこのスマホの中だけに保存される","Safariの履歴やデータを消すと、写真も消える","紙の書類は捨てずにとっておく"])}</section>
+ ${ul(["写真はこのスマホの中だけに保存される（ここで撮った写真は、写真アプリには入らない）","マイナンバーが写る書類は、撮らなくてよい（撮るなら番号を指でかくす）","スマホを人に貸すときは、見られることがある","いらなくなった写真は、右の ✕ で消せる","Safariの履歴やデータを消すと、写真も消える","紙の書類は捨てずにとっておく"])}</section>
  <div id="plist" class="plist"><div class="empty">読み込み中…</div></div>
  <a class="btn" href="#docs">書類チェックへもどる</a>`}
 };
 function sumBlock(m){
  if(!m.length)return "";
- const g={};for(const r of m){const w=r.w||who,k=`${w}|${r.n}|${r.k}`;(g[k]=g[k]||{w,n:r.n,k:r.k,a:0,c:0}).a+=Number(r.a||0);g[k].c++}
- const list=Object.values(g);
+ const g={};for(const r of m){const w=r.w||who,k=`${w}|${r.n}|${r.k}`;const x=(g[k]=g[k]||{w,n:r.n,k:r.k,a:0,h:0,c:0,q:0});x.a+=Number(r.a||0);x.h+=Number(r.h||0);x.c++;if(r.q)x.q++}
+ const list=Object.values(g),uq=m.filter(r=>r.q).length;
  return `<section class="card sum"><b class="bt">申告画面に入れる数字</b>
- ${ul(["申告画面では、病院・薬局ごとにまとめて入れる","「コピー」を押して、申告画面に貼り付けられる"])}
- ${list.map(x=>`<div class="sumrow"><div class="sumtop"><span class="tag2">${P[x.w]||""}の医療費</span><span class="tag2">${esc(x.k)}</span><small>${x.c}件分</small></div>
+ ${ul(["申告画面では、病院・薬局ごとにまとめて入れる","「コピー」を押して、申告画面に貼り付けられる","医療費控除の対象かどうかは、ミミちゃんには判断できない"])}
+ ${uq?`<div class="warn">「入るかわからない」医療費が <b>${uq}件</b> あります。税理士さんに確認してから入れよう。</div>`:""}
+ ${list.map(x=>`<div class="sumrow"><div class="sumtop"><span class="tag2">${P[x.w]||""}の医療費</span><span class="tag2">${esc(x.k)}</span><small>${x.c}件分</small>${x.q?`<span class="tag">未確認あり</span>`:""}</div>
  <div class="cp"><span>${esc(x.n)}</span><button class="btn sm" data-copy="${esc(x.n)}">名前をコピー</button></div>
- <div class="cp"><b>${yen(x.a)}</b><button class="btn sm" data-copy="${x.a}">金額をコピー</button></div></div>`).join("")}</section>`;
+ <div class="cp"><span class="lb">払った金額</span><b>${yen(x.a)}</b><button class="btn sm" data-copy="${x.a}">コピー</button></div>
+ ${x.h?`<div class="cp"><span class="lb">戻った金額</span><b>${yen(x.h)}</b><button class="btn sm" data-copy="${x.h}">コピー</button></div>`:""}</div>`).join("")}</section>`;
 }
 const DB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((ok,ng)=>{try{const r=indexedDB.open("ouchi",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>{this.db=r.result;ok(this.db)};r.onerror=()=>ng(r.error)}catch(e){ng(e)}})},
  async tx(mode,fn){const db=await this.open();return new Promise((ok,ng)=>{const t=db.transaction("photos",mode),st=t.objectStore("photos");const res=fn(st);t.oncomplete=()=>ok(res&&res.result);t.onerror=()=>ng(t.error)})},
@@ -410,20 +422,22 @@ async function loadPhotos(){
 }
 function viewer(u){const v=document.createElement("div");v.className="viewer";v.innerHTML=`<button class="btn main">とじる</button><img src="${u}" alt="書類の写真">`;v.querySelector("button").onclick=()=>v.remove();document.body.appendChild(v)}
 let toastT;function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),t.length>20?3500:1800)}
-let speaking=false,readQ=[],readTip=false;
+let speaking=false,readQ=[],readTip=false,swAsk="";
 function speakNext(){
  const ss=window.speechSynthesis;
+ document.querySelectorAll(".reading").forEach(e=>e.classList.remove("reading"));
  if(!speaking||!readQ.length){speaking=false;setRead();return}
- const u=new SpeechSynthesisUtterance(readQ.shift());u.lang="ja-JP";u.rate=0.9;
+ const it=readQ.shift();it.e.classList.add("reading");try{it.e.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}
+ const u=new SpeechSynthesisUtterance(it.t);u.lang="ja-JP";u.rate=0.9;
  const vj=ss.getVoices().find(v=>/^ja/i.test(v.lang));if(vj)u.voice=vj;
  u.onend=()=>speakNext();u.onerror=()=>{speaking=false;setRead()};
  ss.speak(u);
 }
 function readPage(){
  const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){toast("このスマホでは読み上げが使えません");return}
- if(speaking){speaking=false;readQ=[];ss.cancel();setRead();return}
+ if(speaking){speaking=false;readQ=[];ss.cancel();document.querySelectorAll(".reading").forEach(e=>e.classList.remove("reading"));setRead();return}
  const sel="h2,.lead,.nextmini small,.nextmini b,.roadhd b,.stop.now .lbl b,.say,.step .n,.step h3,.step li,.item b,.item li,.warn .bt,.warn li,.sum .bt";
- readQ=[...app.querySelectorAll(sel)].map(e=>e.textContent.replace(/\s+/g," ").replace(/／/g,"、").trim()).filter(Boolean);
+ readQ=[...app.querySelectorAll(sel)].map(e=>({e,t:e.textContent.replace(/\s+/g," ").replace(/／/g,"、").trim()})).filter(x=>x.t);
  if(!readQ.length){toast("読み上げる文字がありません");return}
  if(ss.speaking||ss.pending)ss.cancel();
  speaking=true;setRead();speakNext();
@@ -447,14 +461,16 @@ function render(){
  document.documentElement.classList.toggle("dad",who==="dad");
  const wEl=$("who");if(wEl){const cur=who;wEl.innerHTML=Object.keys(P).map(k=>{who=k;const c=STEPS.filter(x=>isDone(x.id)).length;who=cur;
   return `<button data-p="${k}" aria-pressed="${k===cur}"><span class="nm"><b>${P[k]}</b><span class="ck">${k===cur?"✓":""}</span></span><small>${c} / 5 できた</small></button>`}).join("");
-  for(const b of wEl.querySelectorAll("button"))b.onclick=()=>{if(b.dataset.p===who)return;who=b.dataset.p;askDel="";store.set("who",who);render()}}
+  for(const b of wEl.querySelectorAll("button[data-p]"))b.onclick=()=>{if(b.dataset.p===who)return;swAsk=b.dataset.p;render()};
+  const sa=$("swask");if(sa){sa.innerHTML=swAsk?`<div class="swq${swAsk==="dad"?" dad":""}"><b>${P[swAsk]}の申告に切りかえる？</b><div class="nav"><button class="btn" id="swno">やめる</button><button class="btn main" id="swyes">切りかえる</button></div></div>`:"";
+   if(swAsk){$("swno").onclick=()=>{swAsk="";render()};$("swyes").onclick=()=>{who=swAsk;swAsk="";askDel="";store.set("who",who);render();toast(P[who]+"の申告に切りかえたよ")}}}}
  const gn=$("gn"),gb=$("gb"),mf=$("mf"),mdone=$("mdone"),af=$("af");
  if(gn)gn.onclick=()=>{store.set(who+"-gstep",gstep()+1);render();scrollTo(0,0)};
  if(gb)gb.onclick=()=>{store.set(who+"-gstep",Math.max(0,Math.min(gstep(),GUIDE.length)-1));render()};
  if(mdone)mdone.onclick=()=>{store.set(who+"-memodone",!store.get(who+"-memodone",false));render()};
  const rf=$("rf");if(rf)rf.onchange=()=>{const f=rf.files&&rf.files[0];rf.value="";if(f)readReceipt(f)};
  if(mf){$("md").value=today();
-  mf.onsubmit=e=>{e.preventDefault();const m=memo();m.push({d:$("md").value,n:$("mn").value.trim(),k:$("mk").value,w:$("mw").value,p:$("mp").value,q:$("mq").checked,a:Number($("ma").value)});store.set(who+"-memo",m);render()}}
+  mf.onsubmit=e=>{e.preventDefault();const m=memo();m.push({d:$("md").value,n:$("mn").value.trim(),k:$("mk").value,w:$("mw").value,p:$("mp").value,q:$("mq").checked,a:Number($("ma").value),h:Number($("mh").value)||0});store.set(who+"-memo",m);render()}}
  if(af)af.onsubmit=e=>{e.preventDefault();const t=$("at").value.trim();if(!t)return;const a=asks();a.push({t,d:today()});store.set(who+"-ask",a);render()};
 }
 app.addEventListener("click",e=>{
@@ -531,7 +547,7 @@ function deadline(){
  const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate()),end=new Date(2027,2,15),open=new Date(2027,0,1);
  const d=Math.round((end-today)/86400000);
  let main,sub;
- if(d>0){main=`締切まで あと <b>${d}</b> 日`;sub="2027年3月15日（月）まで"}
+ if(d>0){main=`締切まで あと <b>${d}</b> 日`;sub="3/15（月）まで・"+(d>60?"まだ大丈夫だよ":d>30?"そろそろ準備しよう":d>14?"早めに進めよう":"あと少し！")}
  else if(d===0){main="<b>今日</b>が締切です";sub="送れないときは税理士さんに相談"}
  else{main="締切をすぎました";sub="戻る申告は出せることも。税理士さんに相談"}
  el.className="dl"+(d<=14?" soon":"");
