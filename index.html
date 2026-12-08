@@ -17,7 +17,7 @@
    LAYOUT: 1列。大きなカードとボタン。 */
 :root{color-scheme:light;--bg:#fff6e6;--dot:#f3dcc0;--card:#fff;--line:#a0521d;--ink:#4a2510;--sub:#7a5a46;--pink:#ff5f73;--yel:#ffd93b;--ok:#7ccf9a;--okink:#1f7a4a;--shadow:#e8cfae;--empty:#f3e6d4}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:18px 18px;color:var(--ink);font:18px/1.85 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:18px 18px;color:var(--ink);font:18px/1.85 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.4;margin:0;font-weight:900}
 body{line-break:strict;text-wrap:pretty}
 h2,h3,.h3,.bt,.item b,.lbl b,.menu b,.nextmini b,.roadhd b,.swq b{word-break:keep-all;overflow-wrap:anywhere}
@@ -189,6 +189,7 @@ input,select{min-height:52px;border-radius:12px;border:2px solid var(--line);pad
 .goal b{color:var(--sub);font-size:16px}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tools a{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;font-size:14px;font-weight:700;text-align:center;line-height:1.4}
+.tools .tl{display:block;width:100%;word-break:keep-all;overflow-wrap:anywhere}
 .tools img{width:48px;height:48px;object-fit:contain}
 .tools small{color:#d6455a;font-size:12px}
 .hint{font-size:13px;font-weight:500;color:var(--sub);line-height:1.6}
@@ -338,7 +339,7 @@ home(){
   const st=d?`<span class="st ok">できた</span>`:now?`<img src="st/${ICON[i]}.png" alt="">`:`<span class="st">${x.id==="memo"?yen(memoTotal()):a+"/"+b}</span>`;
   return `<a href="#${x.id}" class="stop${d?" ok":""}${now?" now":""}"><span class="dot">${d?"✓":i+1}</span><span class="lbl"><b>${x.name}</b>${st}</span></a>`}).join("")}
   <div class="goal"><img src="st/house.png" alt=""><b>ゴール！申告おわり</b></div></nav>
- <div class="tools"><a href="#ask"><img src="st/question.png" alt="">わからない<br>ことメモ${q?`<small>${q}件</small>`:""}</a><a href="#photos"><img src="st/tax.png" alt="">書類の写真</a><a href="ouchi-shinkoku.ics"><img src="st/calendar.png" alt="">カレンダー<br>に入れる</a></div>
+ <div class="tools"><a href="#ask"><img src="st/question.png" alt=""><span class="tl">わからない<br>ことメモ</span>${q?`<small>${q}件</small>`:""}</a><a href="#photos"><img src="st/tax.png" alt=""><span class="tl">書類の写真</span></a><a href="ouchi-shinkoku.ics"><img src="st/calendar.png" alt=""><span class="tl">カレンダー<br>に入れる</span></a></div>
  <p class="calnote">カレンダーには、1/15・2/10・2/16・3/8・3/15の予定が入ります</p>
  <p class="role">ミミちゃんは、申告のお手伝いをするアプリです。税金の計算や申告書の送信は、国税庁のサイトで行います。</p>`},
 prep(){return `<h2>1. はじめの準備</h2><p class="lead">${P[who]}の分。終わったところを押して印を付けます。</p>
