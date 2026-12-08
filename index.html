@@ -92,6 +92,18 @@ h2{font-size:28px}
 .do.steps li::marker{font-weight:900}
 .warn .do{color:var(--ink);font-weight:500}
 .bt{display:block;margin-bottom:8px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ocr{display:grid;gap:14px}
+.ocrbtn{cursor:pointer}
+.ost:empty{display:none}
+.ost p{margin:0;font-weight:700}
+.ost small{color:var(--sub);font-size:14px}
+.busy b{color:var(--pink)}
+.okmsg{color:var(--okink)}
+.ngmsg{color:#b3263a}
+.ost details{margin-top:8px;font-size:14px}
+.ost pre{white-space:pre-wrap;background:#fffaf0;border-radius:12px;padding:10px;font-size:13px;max-height:220px;overflow:auto}
+input.filled{background:#fff8d6}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:18px;border:3px solid var(--line);background:#fff;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;text-align:center;padding:6px 10px}
 .btn.main{background:var(--pink);color:#fff;box-shadow:0 4px 0 #d1404f;border-color:var(--pink)}
@@ -130,13 +142,15 @@ textarea{min-height:96px;border-radius:12px;border:2px solid var(--line);padding
 .h3{font-size:20px;margin:0 0 12px}
 .asklist{margin:0;padding-left:1.2em;font-size:16px;line-height:1.85;display:grid;gap:6px}
 .tip a{color:#2f6fb5;font-weight:900}
-footer{max-width:560px;margin:auto;text-align:center;font-size:14px;color:var(--sub);padding:8px 20px calc(130px + env(safe-area-inset-bottom));line-height:1.8}
-.dl{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:3px solid var(--line);padding:12px 20px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 0 var(--shadow)}
-.dl div{max-width:560px;margin:auto;display:flex;align-items:center;gap:14px}
-.dl img{width:52px;height:52px;object-fit:contain;flex:none}
-.dl p{margin:0;line-height:1.35;font-weight:700;font-size:15px}
-.dl b{font-size:30px;font-weight:900;color:var(--pink);white-space:nowrap}
-.dl small{display:block;font-size:13px;font-weight:500;color:var(--sub);line-height:1.6;margin-top:2px}
+footer{max-width:560px;margin:auto;text-align:center;font-size:14px;color:var(--sub);padding:8px 20px calc(96px + env(safe-area-inset-bottom));line-height:1.8}
+.dl{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:3px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 var(--shadow)}
+.dl div{max-width:560px;margin:auto;display:flex;align-items:center;gap:10px}
+.dl img{width:38px;height:38px;object-fit:contain;flex:none}
+.dl p{margin:0;line-height:1.3;font-weight:700;font-size:15px;flex:1}
+.dl b{font-size:24px;font-weight:900;color:var(--pink);white-space:nowrap}
+.dl .home{flex:none;display:flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border:3px solid var(--line);border-radius:14px;background:var(--yel);text-decoration:none;font-weight:900;font-size:15px}
+.dl .home svg{flex:none}
+.dl small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--sub);line-height:1.4}
 .dl.soon{background:#fff0f2}
 </style>
 <main id="app" aria-live="polite"></main>
@@ -240,8 +254,7 @@ home(){
  <nav class="menu">${STEPS.map((s,i)=>{const d=isDone(s.id),[a,b]=status(s.id);
   const st=d?`<span class="st ok">できた</span>`:i===n?`<span class="st now">いまここ</span>`:`<span class="st">${s.id==="memo"?yen(memoTotal()):a+"/"+b}</span>`;
   return `<a href="#${s.id}" class="${i===n?"now":""}"><span class="num c${i+1}${d?" done":""}">${d?"✓":i+1}</span><span><b>${s.name}</b><small>${s.sub}</small></span>${st}</a>`}).join("")}
-  <a href="#ask" class="askcard"><span class="num c6">?</span><span><b>わからないことメモ</b><small>あとで税理士さんに聞くこと</small></span><span class="st">${q}件</span></a></nav>
- ${tip("令和8年分の申告は、<b>2027年3月15日（月）</b>まで。税金が戻る申告なら、1月から出せます。","st/calendar")}`},
+  <a href="#ask" class="askcard"><span class="num c6">?</span><span><b>わからないことメモ</b><small>あとで税理士さんに聞くこと</small></span><span class="st">${q}件</span></a></nav>`},
 prep(){return `<h2>1. はじめの準備</h2><p class="lead">${P[who]}の分。終わったところを押して印を付けます。</p>
  ${say("ここは一回だけ！あわてなくて大丈夫だよ。","st/books")}${dadTip()}${checklist("prep",PREP)}
  ${tip(box("暗証番号に気をつけてね",["紙やこのアプリには書かない",...PIN]),"st/idea","warn")}${nav("home","docs","次は書類チェック")}`},
@@ -264,6 +277,11 @@ memo(){
  return `<h2>4. 医療費メモ</h2><p class="lead">病院・薬局で払ったお金のうち、マイナポータルで自動で入らない分だけ書きます。</p>
  ${say("整骨院、はり・きゅう、通院のタクシー代などをここに書いておこうね。","mimi/write")}
  ${tip(box("医療費は、払った人の申告に入れる",["実際にお金を払った人の申告で、医療費控除を受ける","お父さんの医療費をお母さんの申告に入れてよいかは、税理士さんに確認する"]),"st/question","warn")}
+ <section class="card ocr"><b class="bt">レシートから読み取る</b>
+ <label class="btn main ocrbtn" for="rf">レシート・領収書を撮る</label>
+ <input type="file" id="rf" accept="image/*" class="vh">
+ ${ul(["明るい場所で、まっすぐ撮る","読み取った内容は、下の入力らんに入る","まちがいがないか、かならず見て直す","写真はスマホの外に送られない"])}
+ <div id="ost" class="ost" aria-live="polite"></div></section>
  <form id="mf" class="card"><label>日付<input type="date" id="md" required></label>
  <label>病院・薬局の名前<input id="mn" required placeholder="例：さくら整骨院" autocomplete="off"></label>
  <label>種類<select id="mk"><option>診療・治療</option><option>医薬品購入</option><option>介護保険サービス</option><option>その他の医療費（交通費など）</option></select></label>
@@ -301,6 +319,7 @@ function render(){
  if(gn)gn.onclick=()=>{store.set(who+"-gstep",gstep()+1);render();scrollTo(0,0)};
  if(gb)gb.onclick=()=>{store.set(who+"-gstep",Math.max(0,Math.min(gstep(),GUIDE.length)-1));render()};
  if(mdone)mdone.onclick=()=>{store.set(who+"-memodone",!store.get(who+"-memodone",false));render()};
+ const rf=$("rf");if(rf)rf.onchange=()=>{const f=rf.files&&rf.files[0];rf.value="";if(f)readReceipt(f)};
  if(mf){$("md").value=today();
   mf.onsubmit=e=>{e.preventDefault();const m=memo();m.push({d:$("md").value,n:$("mn").value.trim(),k:$("mk").value,w:$("mw").value,p:$("mp").value,q:$("mq").checked,a:Number($("ma").value)});store.set(who+"-memo",m);render()}}
  if(af)af.onsubmit=e=>{e.preventDefault();const t=$("at").value.trim();if(!t)return;const a=asks();a.push({t,d:today()});store.set(who+"-ask",a);render()};
@@ -313,17 +332,75 @@ app.addEventListener("click",e=>{
 });
 app.addEventListener("keydown",e=>{const it=e.target.closest(".item");if(it&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggle(it.dataset.k,+it.dataset.i)}});
 for(const b of document.querySelectorAll(".who button"))b.onclick=()=>{who=b.dataset.p;askDel="";store.set("who",who);render()};
-addEventListener("hashchange",()=>{askDel="";render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{askDel="";render();deadline();scrollTo(0,0)});
+let ocrWorker=null;
+function loadOCR(){
+ if(window.Tesseract)return Promise.resolve();
+ return new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+}
+function shrink(file){
+ return new Promise((ok,ng)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const max=1800,r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+   c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.3)";x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c)};
+  img.onerror=()=>{URL.revokeObjectURL(url);ng(new Error("img"))};img.src=url});
+}
+function ost(html){const el=$("ost");if(el)el.innerHTML=html}
+async function readReceipt(file){
+ ost(`<p class="busy">ミミちゃんが読み取り中… <b id="opct">0</b>%</p><small>はじめての時は、準備に少し時間がかかります</small>`);
+ try{
+  await loadOCR();
+  if(!ocrWorker)ocrWorker=await Tesseract.createWorker("jpn",1,{logger:m=>{const el=$("opct");if(el&&m.status==="recognizing text")el.textContent=Math.round(m.progress*100)}});
+  const canvas=await shrink(file);
+  const {data:{text}}=await ocrWorker.recognize(canvas);
+  const r=parseReceipt(text);
+  if(!$("mf"))return;
+  const got=[];
+  if(r.date){$("md").value=r.date;got.push("日付")}
+  if(r.name){$("mn").value=r.name;got.push("名前")}
+  if(r.amount){$("ma").value=r.amount;got.push("金額")}
+  if(r.kind)$("mk").value=r.kind;
+  for(const id of ["md","mn","ma"])$(id).classList.toggle("filled",true);
+  ost(got.length?`<p class="okmsg">${got.join("・")}を読み取りました。<br>まちがいがないか、見て直してね。</p>${got.length<3?"<small>読み取れなかったところは、手で入れてね</small>":""}<details><summary>読み取った文字を見る</summary><pre>${esc(text.trim())}</pre></details>`
+   :`<p class="ngmsg">うまく読み取れませんでした。手で入れてね。</p><details><summary>読み取った文字を見る</summary><pre>${esc(text.trim())}</pre></details>`);
+ }catch(e){ost(`<p class="ngmsg">読み取りができませんでした。インターネットにつながっているか確認して、もう一度ためすか、手で入れてね。</p>`)}
+}
+function parseReceipt(raw){
+ const z=s=>s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，、]/g,",").replace(/[．。]/g,".").replace(/[／]/g,"/").replace(/[￥]/g,"¥");
+ const lines=z(raw).split(/\n/).map(l=>l.replace(/(?<=[^\x00-\x7F])\s+(?=[^\x00-\x7F])/g,"").trim()).filter(Boolean);
+ const all=lines.join("\n"),out={};
+ const pad=n=>String(n).padStart(2,"0");
+ let m;
+ if((m=all.match(/(20\d{2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/)))out.date=`${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+ else if((m=all.match(/(?:令和|R)\s*(\d{1,2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/)))out.date=`${2018+Number(m[1])}-${pad(m[2])}-${pad(m[3])}`;
+ else if((m=all.match(/(?<!\d)(2\d)[\/.](\d{1,2})[\/.](\d{1,2})(?!\d)/)))out.date=`20${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+ if(out.date){const[y,mo,d]=out.date.split("-").map(Number);if(mo<1||mo>12||d<1||d>31||y<2015||y>2035)delete out.date}
+ const num=s=>{const v=s.replace(/[,\s]/g,"");return /^\d{1,7}$/.test(v)?Number(v):0};
+ const key=/(合計|ご?請求|領収金?額|お?支払|負担額|今回|計)/;
+ let best=0;
+ for(const l of lines){if(!key.test(l)||/(点数|保険点|割合|%|お預|預り|釣)/.test(l))continue;
+  for(const x of l.matchAll(/¥?\s*([\d,]{1,9})\s*円?/g)){const v=num(x[1]);if(v>best&&v<2000000)best=v}}
+ if(!best){for(const x of all.matchAll(/(?:¥\s*([\d,]{1,9})|([\d,]{1,9})\s*円)/g)){const v=num(x[1]||x[2]);if(v>best&&v<2000000)best=v}}
+ if(best)out.amount=best;
+ const place=/(病院|医院|クリニック|診療所|歯科|整骨院|接骨院|鍼灸|はり|薬局|調剤|ドラッグ|メディカル|眼科|皮膚科|内科|外科)/;
+ let name=lines.find(l=>place.test(l)&&l.length<=30);
+ if(!name)name=lines.find(l=>/[ぁ-んァ-ヶ一-龠]{2,}/.test(l)&&l.length>=3&&l.length<=24&&!/(領収|レシート|明細|日付|様|電話|TEL|〒|住所|合計|円)/.test(l));
+ if(name)out.name=name.replace(/^[^ぁ-んァ-ヶ一-龠A-Za-z0-9]+/,"").replace(/(TEL|電話).*$/,"").trim().slice(0,30);
+ if(/(薬局|調剤|ドラッグ)/.test(name||""))out.kind="医薬品購入";
+ else if(/(介護|デイサービス|訪問看護)/.test(all))out.kind="介護保険サービス";
+ else if(name&&place.test(name))out.kind="診療・治療";
+ return out;
+}
 function deadline(){
  const el=$("dl");if(!el)return;
  const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate()),end=new Date(2027,2,15),open=new Date(2027,0,1);
  const d=Math.round((end-today)/86400000);
  let main,sub;
- if(d>0){main=`締切まで あと <b>${d}</b> 日`;sub=today<open?"2027年3月15日（月）まで。税金が戻る申告は1月1日から出せます":"2027年3月15日（月）まで。ゆっくりで大丈夫だよ"}
- else if(d===0){main="<b>今日</b>が締切です";sub="送れなかったときは、税理士さんに相談しようね"}
- else{main="締切をすぎました";sub="税金が戻る申告は、すぎても出せることがあります。税理士さんに相談しようね"}
+ if(d>0){main=`締切まで あと <b>${d}</b> 日`;sub="2027年3月15日（月）まで"}
+ else if(d===0){main="<b>今日</b>が締切です";sub="送れないときは税理士さんに相談"}
+ else{main="締切をすぎました";sub="戻る申告は出せることも。税理士さんに相談"}
  el.className="dl"+(d<=14?" soon":"");
- el.innerHTML=`<div><img src="st/calendar.png" alt=""><p>${main}<small>${sub}</small></p></div>`;
+ const v=location.hash.slice(1),atHome=!V[v]||v==="home";
+ el.innerHTML=`<div><img src="st/calendar.png" alt=""><p>${main}<small>${sub}</small></p>${atHome?"":`<a class="home" href="#home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>ホーム</a>`}</div>`;
 }
 deadline();document.addEventListener("visibilitychange",()=>{if(!document.hidden)deadline()});
 render();
