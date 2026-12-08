@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ミミちゃんのおうちで申告</title>
 <meta name="claude:search" content="スマホで確定申告をするための、やさしい手順案内アプリ。うさぎの案内役と一緒に、事前準備・書類チェック・申告の道案内・医療費メモを一つずつ進め、進み具合をバーで確かめます。クリーム色の水玉の背景に、茶色のふちの白いカードと大きなボタンの画面です。">
 <link rel="apple-touch-icon" href="mimi.png">
@@ -124,9 +124,17 @@ textarea{min-height:96px;border-radius:12px;border:2px solid var(--line);padding
 .h3{font-size:20px;margin:0 0 6px}
 .asklist{margin:0;padding-left:1.2em;font-size:16px;line-height:1.7}
 .tip a{color:#2f6fb5;font-weight:900}
-footer{max-width:560px;margin:auto;text-align:center;font-size:14px;color:var(--sub);padding:0 16px 30px}
+footer{max-width:560px;margin:auto;text-align:center;font-size:14px;color:var(--sub);padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+.dl{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:3px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 0 var(--shadow)}
+.dl div{max-width:560px;margin:auto;display:flex;align-items:center;gap:10px}
+.dl img{width:52px;height:52px;object-fit:contain;flex:none}
+.dl p{margin:0;line-height:1.35;font-weight:700;font-size:15px}
+.dl b{font-size:30px;font-weight:900;color:var(--pink);white-space:nowrap}
+.dl small{display:block;font-size:13px;font-weight:500;color:var(--sub)}
+.dl.soon{background:#fff0f2}
 </style>
 <main id="app" aria-live="polite"></main>
+<aside class="dl" id="dl" aria-live="polite"></aside>
 <footer>マイナンバー・暗証番号はこのアプリに保存しません。チェックとメモは、このスマホの中だけに残ります。</footer>
 
 <script>
@@ -298,6 +306,18 @@ app.addEventListener("click",e=>{
 app.addEventListener("keydown",e=>{const it=e.target.closest(".item");if(it&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggle(it.dataset.k,+it.dataset.i)}});
 for(const b of document.querySelectorAll(".who button"))b.onclick=()=>{who=b.dataset.p;askDel="";store.set("who",who);render()};
 addEventListener("hashchange",()=>{askDel="";render();scrollTo(0,0)});
+function deadline(){
+ const el=$("dl");if(!el)return;
+ const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate()),end=new Date(2027,2,15),open=new Date(2027,0,1);
+ const d=Math.round((end-today)/86400000);
+ let main,sub;
+ if(d>0){main=`締切まで あと <b>${d}</b> 日`;sub=today<open?"2027年3月15日（月）まで。税金が戻る申告は1月1日から出せます":"2027年3月15日（月）まで。ゆっくりで大丈夫だよ"}
+ else if(d===0){main="<b>今日</b>が締切です";sub="送れなかったときは、税理士さんに相談しようね"}
+ else{main="締切をすぎました";sub="税金が戻る申告は、すぎても出せることがあります。税理士さんに相談しようね"}
+ el.className="dl"+(d<=14?" soon":"");
+ el.innerHTML=`<div><img src="st/calendar.png" alt=""><p>${main}<small>${sub}</small></p></div>`;
+}
+deadline();document.addEventListener("visibilitychange",()=>{if(!document.hidden)deadline()});
 render();
 }
 </script>
