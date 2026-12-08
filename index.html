@@ -157,6 +157,32 @@ input,select{min-height:52px;border-radius:12px;border:2px solid var(--line);pad
 .empty{color:var(--sub);text-align:center;padding:10px}
 .ask{display:grid;gap:14px;text-align:center}
 .ask .nav{grid-template-columns:1fr 1fr}
+.nextmini{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;background:#fff;border:3px solid var(--pink);border-radius:18px;padding:10px 14px;text-decoration:none;box-shadow:0 4px 0 #ffc2ca}
+.nextmini.done{grid-template-columns:48px 1fr;border-color:var(--ok);box-shadow:0 4px 0 #cdeed9}
+.nextmini img{width:48px;height:48px;object-fit:contain}
+.nextmini small{display:block;font-size:13px;font-weight:700;color:#d6455a;line-height:1.4}
+.nextmini b{font-size:18px;line-height:1.4}
+.nextmini .go{background:var(--pink);color:#fff;font-weight:900;font-size:15px;border-radius:12px;padding:8px 12px;white-space:nowrap}
+.roadhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:-6px}
+.roadhd b{font-size:19px}.roadhd span{font-weight:700;white-space:nowrap}.roadhd em{font-style:normal;font-size:24px;font-weight:900;color:var(--pink)}
+.road{position:relative;display:grid;gap:16px}
+.road::before{content:"";position:absolute;left:27px;top:24px;bottom:40px;border-left:5px dotted #e8b48a}
+.stop{position:relative;display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;text-decoration:none}
+.dot{width:58px;height:58px;border-radius:50%;border:3px solid var(--line);background:#fff;display:grid;place-items:center;font-size:22px;font-weight:900}
+.stop.ok .dot{background:var(--ok);color:#fff}
+.stop.now .dot{border-color:var(--pink);box-shadow:0 0 0 6px #ffd6dc}
+.lbl{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:8px;min-height:60px}
+.stop.now .lbl{border:3px solid var(--pink)}
+.lbl b{flex:1;font-size:18px;line-height:1.4}
+.lbl img{width:48px;height:48px;object-fit:contain;margin:-10px 0}
+.goal{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}
+.goal img{width:64px;height:64px;object-fit:contain;margin-left:-3px}
+.goal b{color:var(--sub);font-size:16px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tools a{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;font-size:14px;font-weight:700;text-align:center;line-height:1.4}
+.tools img{width:48px;height:48px;object-fit:contain}
+.tools small{color:#d6455a;font-size:12px}
+.calnote{margin:-10px 0 0;font-size:13px;color:var(--sub);text-align:center}
 .whois{background:#fff;border:3px dashed var(--line);border-radius:18px;padding:12px 16px;text-align:center;font-size:18px;font-weight:700}
 .whois b{font-size:24px;color:var(--pink)}
 .c6{background:#e7dcff}
@@ -280,15 +306,17 @@ const dadTip=()=>who==="dad"?tip(box("お父さんの申告のときは",DAD),"s
 const confirmRow=(key,label)=>`<div class="row ask" style="grid-template-columns:1fr"><span>${label} を消しますか？</span><div class="nav"><button class="btn" data-keep>消さない</button><button class="btn main" data-yes="${key}">消す</button></div></div>`;
 const V={
 home(){
- const n=nowIdx(),q=asks().length;
- return `${progress()}
- ${n<0?say("ぜんぶできたね！ほんとうにおつかれさま。","st/yay"):say(`こんにちは、ミミです！${P[who]}の申告を、いっしょに一つずつ進めようね。`,"st/house")}
- <nav class="menu">${STEPS.map((s,i)=>{const d=isDone(s.id),[a,b]=status(s.id);
-  const st=d?`<span class="st ok">できた</span>`:i===n?`<span class="st now">いまここ</span>`:`<span class="st">${s.id==="memo"?yen(memoTotal()):a+"/"+b}</span>`;
-  return `<a href="#${s.id}" class="${i===n?"now":""}"><span class="num c${i+1}${d?" done":""}">${d?"✓":i+1}</span><span><b>${s.name}</b><small>${s.sub}</small></span>${st}</a>`}).join("")}
-  <a href="#ask" class="askcard"><span class="num c6">?</span><span><b>わからないことメモ</b><small>あとで税理士さんに聞くこと</small></span><span class="st">${q}件</span></a></nav>
- <a class="btn cal" href="ouchi-shinkoku.ics"><img src="st/calendar.png" alt="">予定をiPhoneのカレンダーに入れる</a>
- ${ul(["1月15日：書類が届いたか確認","2月16日：申告をする日（目安）","3月8日：締切まであと1週間"])}`},
+ const n=nowIdx(),q=asks().length,cnt=STEPS.filter(x=>isDone(x.id)).length,left=5-cnt;
+ const ICON=["books","mail","laptop","money","printer"];
+ return `${n<0?`<div class="nextmini done"><img src="st/yay.png" alt=""><div><small>${P[who]}の申告</small><b>ぜんぶできたね！おつかれさま</b></div></div>`
+  :`<a class="nextmini" href="#${STEPS[n].id}"><img src="st/${ICON[n]}.png" alt=""><div><small>つぎにやること</small><b>${STEPS[n].name}</b></div><span class="go">はじめる</span></a>`}
+ <div class="roadhd"><b>${left>0?`おうちまで あと${left}つ！`:"おうちに着いたよ！"}</b><span><em>${cnt}</em> / 5</span></div>
+ <nav class="road">${STEPS.map((x,i)=>{const d=isDone(x.id),[a,b]=status(x.id),now=i===n;
+  const st=d?`<span class="st ok">できた</span>`:now?`<img src="st/${ICON[i]}.png" alt="">`:`<span class="st">${x.id==="memo"?yen(memoTotal()):a+"/"+b}</span>`;
+  return `<a href="#${x.id}" class="stop${d?" ok":""}${now?" now":""}"><span class="dot">${d?"✓":i+1}</span><span class="lbl"><b>${x.name}</b>${st}</span></a>`}).join("")}
+  <div class="goal"><img src="st/house.png" alt=""><b>ゴール！申告おわり</b></div></nav>
+ <div class="tools"><a href="#ask"><img src="st/question.png" alt="">わからない<br>ことメモ${q?`<small>${q}件</small>`:""}</a><a href="#photos"><img src="st/tax.png" alt="">書類の写真</a><a href="ouchi-shinkoku.ics"><img src="st/calendar.png" alt="">カレンダー<br>に入れる</a></div>
+ <p class="calnote">カレンダーには、1月15日・2月16日・3月8日の予定が入ります</p>`},
 prep(){return `<h2>1. はじめの準備</h2><p class="lead">${P[who]}の分。終わったところを押して印を付けます。</p>
  ${say("ここは一回だけ！あわてなくて大丈夫だよ。","st/books")}${dadTip()}${checklist("prep",PREP)}
  ${tip(box("暗証番号に気をつけてね",["紙やこのアプリには書かない",...PIN]),"st/idea","warn")}${nav("home","docs","次は書類チェック")}`},
