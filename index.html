@@ -30,22 +30,29 @@ a{color:inherit}
 header{max-width:560px;margin:auto;padding:calc(4px + env(safe-area-inset-top)) 20px 0}
 .hd{position:sticky;top:0;z-index:20;background:#fffaf0;border-bottom:3px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 12px;margin-top:18px}
 .hd::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:6px;background:var(--yel)}
-.hd>div{max-width:560px;margin:auto;display:grid;grid-template-columns:96px 1fr 96px;align-items:center;gap:8px}
+.hd>div{max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;min-height:46px}
 .hd .back{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 6px;border:3px solid var(--line);border-radius:14px;background:#fff;font-weight:900;font-size:15px;cursor:pointer;width:max-content}
-.hd .rb{justify-self:center;background:var(--pink);color:#fff;font-size:17px;font-weight:900;padding:6px 18px;border-radius:6px;box-shadow:0 0 0 3px #fff,0 3px 0 3px #c9455a;white-space:nowrap;line-height:1.5}
-.hd img{justify-self:end;width:46px;height:46px;object-fit:contain}
+.hd .rb{background:var(--pc);color:#fff;font-size:17px;font-weight:900;padding:6px 16px;border-radius:6px;box-shadow:0 0 0 3px #fff,0 3px 0 3px var(--pd);white-space:nowrap;line-height:1.5}
+.hd .sp{flex:1}
+.hd img{width:46px;height:46px;object-fit:contain;flex:none}
 .logo{display:block}
 .logo img{display:block;width:100%;height:auto;margin:0 0 8px}
-.who{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border:3px solid var(--line);border-radius:999px;padding:4px}
-.who button{min-height:48px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:18px;cursor:pointer}
-.who button[aria-pressed=true]{background:var(--pink);color:#fff;font-weight:900}
+.whowrap{display:grid;gap:8px}.whowrap>b{font-size:16px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.who button{--c:#ff5f73;--bg:#fff0f2;text-align:left;background:#fff;border:2px solid #d8c3ad;border-radius:20px;padding:12px 14px;display:grid;gap:4px;cursor:pointer;opacity:.85}
+.who button[data-p=dad]{--c:#3d7fd1;--bg:#eef5ff}
+.who button[aria-pressed=true]{background:var(--bg);border:4px solid var(--c);box-shadow:0 4px 0 var(--c);opacity:1;padding:10px 12px}
+.who .nm{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.who .nm b{font-size:19px;color:var(--c)}
+.who .ck{width:26px;height:26px;border-radius:50%;border:3px solid var(--c);background:#fff;color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.who button[aria-pressed=true] .ck{background:var(--c)}
+.who small{font-size:13px;font-weight:700;color:var(--sub)}
+:root{--pc:#ff5f73;--pd:#c9455a}
+:root.dad{--pc:#3d7fd1;--pd:#2b5fa3}
 </style>
 <header>
   <a class="logo" href="#home"><h1><img src="logo.png" width="1774" height="887" alt="ミミちゃんのおうちで申告"></h1></a>
-  <div class="who" role="group" aria-label="だれの申告">
-    <button data-p="mom">お母さん</button>
-    <button data-p="dad">お父さん</button>
-  </div>
+  <div class="whowrap"><b>だれの申告をする？</b><div class="who" id="who" role="group" aria-label="だれの申告"></div></div>
 </header>
 
 <style>
@@ -300,7 +307,7 @@ const ASKLIST=["お父さんの医療費を、お母さんの申告に入れて�
 const whoBar=()=>"";
 const stack=[location.hash.slice(1)||"home"];
 function header(v){const el=$("hd");if(!el)return;
- el.innerHTML=`<div>${v==="home"?"<span></span>":`<button class="back" id="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button>`}<span class="rb">${P[who]}の申告</span><img src="st/house.png" alt=""></div>`;
+ el.innerHTML=`<div>${v==="home"?"":`<button class="back" id="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button>`}<span class="rb">${P[who]}の申告</span><span class="sp"></span><img src="st/house.png" alt=""></div>`;
  const bk=$("bk");if(bk)bk.onclick=()=>{if(stack.length>1){history.back()}else{location.hash="home"}};}
 const dadTip=()=>who==="dad"?tip(box("お父さんの申告のときは",DAD),"st/idea","warn"):"";
 const confirmRow=(key,label)=>`<div class="row ask" style="grid-template-columns:1fr"><span>${label} を消しますか？</span><div class="nav"><button class="btn" data-keep>消さない</button><button class="btn main" data-yes="${key}">消す</button></div></div>`;
@@ -428,7 +435,10 @@ function render(){
  $("rd").onclick=readPage;
  if(v==="photos")loadPhotos();
  const pf=$("pf");if(pf)pf.onchange=async()=>{const f=pf.files&&pf.files[0];pf.value="";if(!f)return;try{await DB.add({who,label:$("pl").value,blob:f,date:today()});toast("保存しました");loadPhotos()}catch(e){toast("保存できませんでした")}};
- for(const b of document.querySelectorAll(".who button"))b.setAttribute("aria-pressed",b.dataset.p===who);
+ document.documentElement.classList.toggle("dad",who==="dad");
+ const wEl=$("who");if(wEl){const cur=who;wEl.innerHTML=Object.keys(P).map(k=>{who=k;const c=STEPS.filter(x=>isDone(x.id)).length;who=cur;
+  return `<button data-p="${k}" aria-pressed="${k===cur}"><span class="nm"><b>${P[k]}</b><span class="ck">${k===cur?"✓":""}</span></span><small>${c} / 5 できた</small></button>`}).join("");
+  for(const b of wEl.querySelectorAll("button"))b.onclick=()=>{if(b.dataset.p===who)return;who=b.dataset.p;askDel="";store.set("who",who);render()}}
  const gn=$("gn"),gb=$("gb"),mf=$("mf"),mdone=$("mdone"),af=$("af");
  if(gn)gn.onclick=()=>{store.set(who+"-gstep",gstep()+1);render();scrollTo(0,0)};
  if(gb)gb.onclick=()=>{store.set(who+"-gstep",Math.max(0,Math.min(gstep(),GUIDE.length)-1));render()};
@@ -448,7 +458,7 @@ app.addEventListener("click",e=>{
  if(e.target.closest("[data-keep]")){const ph=String(askDel).startsWith("photo:");askDel="";ph?loadPhotos():render()}
 });
 app.addEventListener("keydown",e=>{const it=e.target.closest(".item");if(it&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggle(it.dataset.k,+it.dataset.i)}});
-for(const b of document.querySelectorAll(".who button"))b.onclick=()=>{who=b.dataset.p;askDel="";store.set("who",who);render()};
+
 addEventListener("hashchange",()=>{const h=location.hash.slice(1)||"home";if(stack.length>1&&stack[stack.length-2]===h)stack.pop();else stack.push(h);askDel="";render();deadline();scrollTo(0,0)});
 let ocrWorker=null;
 function loadOCR(){
