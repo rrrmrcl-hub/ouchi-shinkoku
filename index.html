@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ミミちゃんのおうちで申告</title>
+<meta name="claude:search" content="スマホで確定申告をするための、やさしい手順案内アプリ。うさぎの案内役と一緒に、事前準備・書類チェック・申告の道案内・医療費メモを一つずつ進め、進み具合をバーで確かめます。クリーム色の水玉の背景に、茶色のふちの白いカードと大きなボタンの画面です。">
+<link rel="apple-touch-icon" href="mimi.png">
+<link rel="icon" href="mimi.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、ゆっくり、一つずつ。
+   IDEA: クリーム色の紙に、ミミちゃんのシールを貼っていく手帳。
+   PICTURE: 背景なしのタイトルロゴと、すすみぐあいバー。
+   COLOUR and TYPE: クリーム地・茶色のふち・ピンク／黄／青／緑／オレンジ、Zen Maru Gothic。
+   LAYOUT: 1列。大きなカードとボタン。 */
+:root{color-scheme:light;--bg:#fff6e6;--dot:#f3dcc0;--card:#fff;--line:#a0521d;--ink:#4a2510;--sub:#7a5a46;--pink:#ff5f73;--yel:#ffd93b;--ok:#7ccf9a;--okink:#1f7a4a;--shadow:#e8cfae;--empty:#f3e6d4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:18px 18px;color:var(--ink);font:18px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.25;margin:0;font-weight:900;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:560px;margin:auto;padding:0 16px}
+.logo{display:block}
+.logo img{display:block;width:100%;height:auto;margin:-4px 0 -12px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border:3px solid var(--line);border-radius:999px;padding:4px}
+.who button{min-height:48px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:18px;cursor:pointer}
+.who button[aria-pressed=true]{background:var(--pink);color:#fff;font-weight:900}
+</style>
+<header>
+  <a class="logo" href="#home"><h1><img src="logo.png" width="1774" height="887" alt="ミミちゃんのおうちで申告"></h1></a>
+  <div class="who" role="group" aria-label="だれの申告">
+    <button data-p="mom">お母さん</button>
+    <button data-p="dad">お父さん</button>
+  </div>
+</header>
+
+<style>
+main{max-width:560px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px 16px}
+.prog{display:grid;gap:8px}
+.prog .top img{width:44px;height:44px;object-fit:contain;margin:-8px 0 -8px auto}
+.prog .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.prog .top b{font-size:17px}
+.prog .top span{font-weight:700;white-space:nowrap}
+.prog .top em{font-style:normal;font-size:26px;font-weight:900;color:var(--pink)}
+.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.bar i{height:16px;border-radius:8px;background:var(--empty);border:2px solid #e2cdb8}
+.bar i.ok{background:var(--ok);border-color:var(--line)}
+.bar i.now{background:var(--pink);border-color:var(--line)}
+.prog small{font-size:15px;color:var(--sub)}
+.menu{display:grid;gap:12px}
+.menu a{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 14px;text-decoration:none;box-shadow:0 4px 0 var(--shadow);min-height:76px}
+.menu a.now{border-color:var(--pink);box-shadow:0 4px 0 #ffc2ca}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px}
+.c1{background:#ffd6dc}.c2{background:#fff1b3}.c3{background:#cfe6ff}.c4{background:#d9f5c8}.c5{background:#ffe0c7}
+.num.done{background:var(--ok);color:#fff}
+.menu b{display:block;font-size:20px;line-height:1.3}
+.menu small{display:block;font-size:14px;color:var(--sub)}
+.st{font-size:15px;font-weight:700;color:var(--sub);white-space:nowrap}
+.st.ok{color:var(--okink)}
+.st.now{color:#d6455a}
+.mimi{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}
+.mimi img{width:84px;height:84px;object-fit:contain}
+.tip{display:grid;grid-template-columns:1fr 60px;gap:8px;align-items:center}
+.tip img{width:60px;height:60px;object-fit:contain}
+.empty img{display:block;width:96px;height:auto;margin:0 auto 4px}
+.total img{width:52px;height:52px;object-fit:contain;margin-right:auto;margin-left:8px}
+.total{align-items:center}
+.say{position:relative;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 14px;font-weight:700;font-size:16px;line-height:1.6}
+h2{font-size:28px}
+.lead{color:var(--sub);margin:-6px 0 0;font-size:16px}
+.note{background:#fffaf0;border:2px dashed var(--line);border-radius:16px;padding:12px 16px;font-size:16px}
+.warn{background:#ffe4e8;border-radius:16px;padding:12px 16px;font-size:16px;font-weight:700}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer}
+.item.ok{background:#eefaf2;border-color:#7ccf9a}
+.box{width:40px;height:40px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:24px;background:#fff}
+.item.ok .box{background:var(--ok);color:#fff;border-color:var(--okink)}
+.item b{display:block;font-size:19px;line-height:1.4}
+.item span{font-size:16px;color:var(--sub)}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:18px;border:3px solid var(--line);background:#fff;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;text-align:center;padding:6px 10px}
+.btn.main{background:var(--pink);color:#fff;box-shadow:0 4px 0 #d1404f;border-color:var(--pink)}
+.btn.sub{background:var(--yel)}
+.btn[disabled]{opacity:.4}
+.btn:focus-visible,.item:focus-visible,.menu a:focus-visible,.who button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid #2a8cff;outline-offset:2px}
+.step .n{font-size:16px;color:var(--sub);font-weight:700}
+.step h3{font-size:24px;margin:4px 0 10px}
+.step p{margin:0 0 8px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--empty);border:2px solid #e2cdb8}
+.dots i.on{background:var(--pink);border-color:var(--line)}
+.ext{font-weight:900;color:#2f6fb5}
+form{display:grid;gap:10px}
+label{font-weight:700;font-size:16px;display:grid;gap:4px}
+input,select{min-height:52px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:#fff;font-size:18px;width:100%}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+.total span{font-size:32px;white-space:nowrap}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.5}
+.row small{color:var(--sub)}
+.row .yen{font-weight:900;font-size:18px;white-space:nowrap}
+.row button{min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:900}
+.empty{color:var(--sub);text-align:center;padding:10px}
+.ask{display:grid;gap:10px;text-align:center}
+.ask .nav{grid-template-columns:1fr 1fr}
+.whois{background:#fff;border:3px dashed var(--line);border-radius:16px;padding:8px 14px;text-align:center;font-size:18px;font-weight:700}
+.whois b{font-size:24px;color:var(--pink)}
+.c6{background:#e7dcff}
+.menu a.askcard{border-style:dashed;box-shadow:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:16px}
+.chk input{width:28px;height:28px;min-height:0;flex:none;margin-top:2px;accent-color:var(--pink)}
+textarea{min-height:96px;border-radius:12px;border:2px solid var(--line);padding:10px 12px;background:#fff;font:inherit;font-size:18px;width:100%;color:inherit}
+.tag{display:inline-block;background:#ffe4e8;color:#b3263a;border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
+.h3{font-size:20px;margin:0 0 6px}
+.asklist{margin:0;padding-left:1.2em;font-size:16px;line-height:1.7}
+.tip a{color:#2f6fb5;font-weight:900}
+footer{max-width:560px;margin:auto;text-align:center;font-size:14px;color:var(--sub);padding:0 16px 30px}
+</style>
+<main id="app" aria-live="polite"></main>
+<footer>マイナンバー・暗証番号はこのアプリに保存しません。チェックとメモは、このスマホの中だけに残ります。</footer>
+
+<script>
+{
+const P={mom:"お母さん",dad:"お父さん"};
+const store={get(k,d){try{const v=localStorage.getItem("ouchi-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("ouchi-"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("ouchi-"+k)}catch(e){}}};
+let who=store.get("who","mom");if(!P[who])who="mom";
+let askDel="";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen=n=>Number(n||0).toLocaleString("ja-JP")+"円";
+
+const PREP=[
+ ["マイナンバーカードを用意する","{w}のカードと、2つの暗証番号（数字4けた／英数字6〜16文字）を確認します。暗証番号はメモに書かず、覚えておきます。数字4けたは3回、英数字は5回つづけてまちがえるとロックされるので、わからないときは何度も試さないでね。"],
+ ["iPhoneに「マイナポータル」を入れる","App Storeで「マイナポータル」と検索して入れます。一度入れれば、お父さんの分も同じアプリで使えます。"],
+ ["{w}のカードでログインする","カードをiPhoneの上の方に当てて読み取ります。{d}"],
+ ["「確定申告の事前準備」を開く","マイナポータルのメニューから選び、もらいたい書類にチェックを付けます（年金の源泉徴収票、医療費、生命保険・地震保険、社会保険など）。"],
+ ["e-Tax・ねんきんネットとつなぐ","書類の情報を自動で取り込めるように、画面の案内どおりに「連携」を押していきます。保険会社の書類は「民間送達サービス」とつなぐと届きます（対応している保険会社だけ）。"],
+ ["準備おわり！","一度設定すると、来年も使えることが多いです。カードを新しくしたときなどは、設定をもう一度確認してね。"]
+];
+const DOCS=[
+ ["公的年金等の源泉徴収票","1月ごろ、年金機構などから届きます。マイナポータルで取り込めます。"],
+ ["生命保険料控除証明書","10〜11月ごろ、保険会社から届きます。電子で取り込めない場合は紙を手元に。"],
+ ["地震保険料控除証明書","地震保険に入っている場合だけ。"],
+ ["健康保険・介護保険の保険料","年金から引かれている保険料は、源泉徴収票で確認します。ほかに自分で払った保険料（口座振替や納付書の分）があれば、その金額も市役所からの通知などで確認します。"],
+ ["医療費の領収書（1月〜12月分）","マイナポータルで取り込めない分（整骨院、はり・きゅう、交通費など）は「医療費メモ」に書いておきます。"],
+ ["{w}本人の銀行口座","税金が戻るときの振込先（申告する人本人の名義）。銀行名・支店名・口座番号がわかる通帳かキャッシュカード。"],
+ ["マイナンバーカード","申告の最初と、送信の最後に読み取ります。"]
+];
+const GUIDE=[
+ ["申告のページを開く","Safariで国税庁の「確定申告書等作成コーナー」を開きます。","<a class='ext' href='https://www.keisan.nta.go.jp/' target='_blank' rel='noopener'>確定申告書等作成コーナーを開く</a>"],
+ ["「作成開始」を押す","提出方法は「e-Tax」で、マイナンバーカードを使う方法を選びます。"],
+ ["「所得税」を選ぶ","年金の申告は「所得税」です。"],
+ ["書類の情報を自動で取り込む","「マイナポータル連携」を「利用する」にして、{w}のカードを読み取り、数字4けたの暗証番号を入れます。{d}"],
+ ["取り込まれた中身を見る","年金・保険・医療費の金額が自動で入ります。ただし、全部が取り込まれるわけではありません。手元の書類と見くらべて、足りないものを確かめます。"],
+ ["質問に答える","収入は「年金だけ」として答えていきます。わからない質問は、無理に進めず「わからないことメモ」に書いておきます。"],
+ ["足りない分を入れる","自動で入らなかった医療費（医療費メモの分）や、紙の証明書の金額を入れます。"],
+ ["計算結果をたしかめる","戻ってくる金額などが出ます。迷ったら、ここまでの入力を保存して（「入力データを一時保存する」ボタン）、税理士さんに相談します。"],
+ ["住民税と口座を入れる","税金が戻るときの振込先に、{w}本人名義の口座を入れます。"],
+ ["送信する","もう一度カードを読み取り、送信用の暗証番号（英数字）を入れて送信します。"],
+ ["送れたか確かめる","送信のあとに出る「送信結果」の画面で、送れたことを確認します。控えを保存しただけでは、送れたかどうかはわかりません。"],
+ ["控えを保存する","送信のあとに出る「申告書の控え」（PDF）を必ず保存します。"]
+];
+const DONE=[
+ ["送信できたことを確かめた","「送信結果」の画面で、受け付けられたことを確認しました。"],
+ ["申告書の控え（PDF）を保存した","iPhoneの「ファイル」に保存しておきます。"],
+ ["領収書をしまっておく","医療費控除に使った領収書は、申告期限から5年間、自宅で保管します。"],
+ ["税理士さんに見てもらうものをまとめた","控えのPDFと、「わからないことメモ」。"]
+];
+const STEPS=[
+ {id:"prep",name:"はじめの準備",sub:"マイナンバーカードで一回だけ"},
+ {id:"docs",name:"書類チェック",sub:"届いたものに印を付ける"},
+ {id:"guide",name:"申告の道案内",sub:"画面を見ながら一歩ずつ"},
+ {id:"memo",name:"医療費メモ",sub:"病院・薬局で払ったお金"},
+ {id:"done",name:"おわったら",sub:"控えの保存と相談"}
+];
+const fill=s=>s.replaceAll("{w}",P[who]).replaceAll("{d}",who==="dad"?"お父さんの分のときは、一度ログアウトしてからお父さんのカードを当てます。":"");
+
+const checks=k=>store.get(who+"-"+k,[]);
+const gstep=()=>store.get(who+"-gstep",0);
+const memo=()=>store.get(who+"-memo",[]);
+const memoTotal=()=>memo().reduce((s,r)=>s+Number(r.a||0),0);
+function status(id){
+ if(id==="prep")return [checks("prep").length,PREP.length];
+ if(id==="docs")return [checks("docs").length,DOCS.length];
+ if(id==="guide")return [Math.min(gstep(),GUIDE.length),GUIDE.length];
+ if(id==="memo")return [store.get(who+"-memodone",false)?1:0,1];
+ return [checks("done").length,DONE.length];
+}
+const isDone=id=>{const[a,b]=status(id);return a>=b};
+const nowIdx=()=>{const i=STEPS.findIndex(s=>!isDone(s.id));return i};
+
+function toggle(k,i){const a=checks(k);const j=a.indexOf(i);j<0?a.push(i):a.splice(j,1);store.set(who+"-"+k,a);render()}
+const say=(t,p="st/calc")=>`<div class="mimi"><img src="${p}.png" alt=""><div class="say">${t}</div></div>`;
+const tip=(t,p,c="note")=>`<div class="${c} tip"><div>${t}</div><img src="${p}.png" alt=""></div>`;
+function checklist(k,items){const a=checks(k);return `<ul class="list">${items.map((it,i)=>{const ok=a.includes(i);return `<li class="item${ok?" ok":""}" tabindex="0" role="checkbox" aria-checked="${ok}" data-k="${k}" data-i="${i}"><div class="box">${ok?"✓":""}</div><div><b>${esc(fill(it[0]))}</b><span>${esc(fill(it[1]))}</span></div></li>`}).join("")}</ul>`}
+const nav=(prev,next,nl)=>`<div class="nav"><a class="btn" href="#${prev}">もどる</a><a class="btn main" href="#${next}">${nl}</a></div>`;
+function progress(){
+ const n=nowIdx(),cnt=STEPS.filter(s=>isDone(s.id)).length;
+ const msg=n<0?"ぜんぶできたね！おつかれさま。":`つぎは「${STEPS[n].name}」だよ`;
+ return `<section class="card prog" aria-label="どこまで進んだか"><div class="top"><b>どこまで進んだかな？</b><img src="st/${n<0?"yay":"chart"}.png" alt=""><span><em>${cnt}</em> / 5 できた</span></div>
+ <div class="bar">${STEPS.map((s,i)=>`<i class="${isDone(s.id)?"ok":i===n?"now":""}" title="${s.name}"></i>`).join("")}</div><small>${msg}</small></section>`;
+}
+
+const PIN="数字4けたは3回、英数字は5回つづけてまちがえると、カードがロックされます。わからないときは何度も試さず、いったん止めて相談してね。";
+const DAD="お父さんの申告では、<b>お父さんのカード</b>と<b>お父さん名義の口座</b>を使い、お父さん本人の申告として送ります。お母さんの分と混ざらないように、一人ずつ最後まで進めてね。";
+const ASKLIST=["お父さんの医療費を、お母さんの申告に入れてよいか迷ったとき","医療費を誰が払ったのか、はっきりしないとき","医療費控除と「セルフメディケーション税制」のどちらにするか迷ったとき","年金のほかにも収入があるとわかったとき","介護サービスの費用が、医療費控除に入るかわからないとき","源泉徴収票の金額と、取り込まれた金額がちがうとき","税金が戻るのか、住民税がどうなるのかわからないとき","前に出した申告を直したいとき"];
+const whoBar=()=>`<div class="whois">いまは <b>${P[who]}</b> の申告です</div>`;
+const dadTip=()=>who==="dad"?tip(DAD,"st/idea","warn"):"";
+const confirmRow=(key,label)=>`<div class="row ask" style="grid-template-columns:1fr"><span>${label} を消しますか？</span><div class="nav"><button class="btn" data-keep>消さない</button><button class="btn main" data-yes="${key}">消す</button></div></div>`;
+const V={
+home(){
+ const n=nowIdx(),q=asks().length;
+ return `${progress()}
+ ${n<0?say("ぜんぶできたね！ほんとうにおつかれさま。","st/yay"):say(`こんにちは、ミミです！${P[who]}の申告を、いっしょに一つずつ進めようね。`,"st/house")}
+ <nav class="menu">${STEPS.map((s,i)=>{const d=isDone(s.id),[a,b]=status(s.id);
+  const st=d?`<span class="st ok">できた</span>`:i===n?`<span class="st now">いまここ</span>`:`<span class="st">${s.id==="memo"?yen(memoTotal()):a+"/"+b}</span>`;
+  return `<a href="#${s.id}" class="${i===n?"now":""}"><span class="num c${i+1}${d?" done":""}">${d?"✓":i+1}</span><span><b>${s.name}</b><small>${s.sub}</small></span>${st}</a>`}).join("")}
+  <a href="#ask" class="askcard"><span class="num c6">?</span><span><b>わからないことメモ</b><small>あとで税理士さんに聞くこと</small></span><span class="st">${q}件</span></a></nav>
+ ${tip("令和8年分の申告は、<b>2027年3月15日（月）</b>まで。税金が戻る申告なら、1月から出せます。","st/calendar")}`},
+prep(){return `<h2>1. はじめの準備</h2><p class="lead">${P[who]}の分。終わったところを押して印を付けます。</p>
+ ${say("ここは一回だけ！あわてなくて大丈夫だよ。","st/books")}${dadTip()}${checklist("prep",PREP)}
+ ${tip("暗証番号は、紙やこのアプリに書かないでね。"+PIN,"st/idea","warn")}${nav("home","docs","次は書類チェック")}`},
+docs(){return `<h2>2. 書類チェック</h2><p class="lead">${P[who]}の書類。手元にそろったら押します。</p>
+ ${say("郵便で届くものもあるよ。届いたら印を付けてね。","st/mail")}${checklist("docs",DOCS)}${nav("prep","guide","次は申告の道案内")}`},
+guide(){
+ const g0=gstep(),s=Math.min(g0,GUIDE.length-1),g=GUIDE[s],fin=g0>=GUIDE.length,card=/カード/.test(g[1]);
+ return `<h2>3. 申告の道案内</h2><p class="lead">${P[who]}の申告。このページと国税庁のページを行ったり来たりします。</p>
+ ${say(fin?"申告、送れたね！控えの保存をわすれずにね。":s===GUIDE.length-1?"あと少し！控えを保存したら「できた！」を押してね。":"できたら「できた！」を押してね。",fin?"st/yay":"st/laptop")}
+ ${dadTip()}
+ <div class="card step"><div class="n">手順 ${s+1} / ${GUIDE.length}${fin?"（ぜんぶできた）":""}</div><h3>${esc(fill(g[0]))}</h3><p>${esc(fill(g[1]))}</p>${g[2]||""}
+ <div class="dots">${GUIDE.map((_,i)=>`<i class="${i<g0||i===s?"on":""}"></i>`).join("")}</div></div>
+ ${card&&!fin?tip(PIN,"st/idea","warn"):""}
+ <div class="nav"><button class="btn" id="gb" ${g0===0?"disabled":""}>ひとつ前へ</button>${fin?`<a class="btn main" href="#done">おわったら へ</a>`:`<button class="btn main" id="gn">できた！</button>`}</div>
+ <a class="btn" href="#ask">わからないことをメモする</a>
+ ${tip("画面の言葉は、年によって少し変わることがあります。似た言葉のボタンを選んでね。","st/question")}`},
+memo(){
+ const m=memo(),fin=store.get(who+"-memodone",false);
+ const opt=v=>Object.keys(P).map(k=>`<option value="${k}"${k===v?" selected":""}>${P[k]}</option>`).join("");
+ return `<h2>4. 医療費メモ</h2><p class="lead">病院・薬局で払ったお金のうち、マイナポータルで自動で入らない分だけ書きます。</p>
+ ${say("整骨院、はり・きゅう、通院のタクシー代などをここに書いておこうね。","mimi/write")}
+ ${tip("医療費控除は、<b>実際にお金を払った人</b>の申告で受けます。お父さんの医療費をお母さんの申告に入れてよいかは、税理士さんに確認してね。","st/question","warn")}
+ <form id="mf" class="card"><label>日付<input type="date" id="md" required></label>
+ <label>病院・薬局の名前<input id="mn" required placeholder="例：さくら整骨院" autocomplete="off"></label>
+ <label>種類<select id="mk"><option>診療・治療</option><option>医薬品購入</option><option>介護保険サービス</option><option>その他の医療費（交通費など）</option></select></label>
+ <div class="two"><label>誰の医療費？<select id="mw">${opt(who)}</select></label><label>払った人<select id="mp">${opt(who)}</select></label></div>
+ <label>金額（円）<input id="ma" type="number" inputmode="numeric" min="1" required></label>
+ <label class="chk"><input type="checkbox" id="mq">医療費控除に入るかわからない（あとで税理士さんに聞く）</label>
+ <button class="btn sub" type="submit">メモに追加</button></form>
+ <div class="card total"><b>合計</b><img src="st/money.png" alt=""><span>${yen(memoTotal())}</span></div>
+ <div class="rows">${m.length?m.map((r,i)=>askDel==="memo:"+i?confirmRow("memo:"+i,`「${esc(r.n)}」${yen(r.a)}`):`<div class="row"><div>${esc(r.d)}　${esc(r.n)}<br><small>${esc(r.k)}${r.w?`／${P[r.w]||""}の医療費・${P[r.p]||""}が払った`:""}</small>${r.q?`<br><span class="tag">入るかわからない</span>`:""}</div><span class="yen">${yen(r.a)}</span><button data-del="memo:${i}" aria-label="${esc(r.n)}のメモを消す">✕</button></div>`).join(""):`<div class="empty"><img src="st/sleep.png" alt="">まだメモはありません</div>`}</div>
+ <button class="btn ${fin?"":"main"}" id="mdone">${fin?"メモの書き足しを再開する":"メモはこれでおしまい"}</button>
+ <div class="note">申告の「足りない分を入れる」で、このメモを見ながら入力します。領収書は捨てずにとっておいてね。</div>`},
+done(){return `<h2>5. おわったら</h2><p class="lead">${P[who]}の申告のあとにやること。</p>
+ ${say("おつかれさま！よくがんばったね。控えの保存をわすれずにね。","st/printer")}${checklist("done",DONE)}
+ ${tip("わからないことは、税理士さんに相談しようね。<a href='#ask'>わからないことメモを見る</a>","st/tax")}${nav("guide","home","ホームへ")}`},
+ask(){
+ const a=asks();
+ return `<h2>わからないことメモ</h2><p class="lead">${P[who]}の申告で、わからなかったこと。税理士さんにこの画面を見せて聞こうね。</p>
+ ${say("わからないところは、無理に進めなくて大丈夫。ここに書いておこうね。","st/question")}
+ <form id="af" class="card"><label>わからなかったこと<textarea id="at" rows="3" required placeholder="例：手順6の「〇〇はありますか？」の答え方がわからない"></textarea></label>
+ <button class="btn sub" type="submit">メモに追加</button></form>
+ <div class="rows">${a.length?a.map((r,i)=>askDel==="ask:"+i?confirmRow("ask:"+i,"このメモ"):`<div class="row"><div>${esc(r.t)}<br><small>${esc(r.d)}</small></div><span></span><button data-del="ask:${i}" aria-label="このメモを消す">✕</button></div>`).join(""):`<div class="empty"><img src="st/sleep.png" alt="">まだメモはありません</div>`}</div>
+ <section class="card"><h3 class="h3">こんなときは、税理士さんに聞こう</h3><ul class="asklist">${ASKLIST.map(t=>`<li>${t}</li>`).join("")}</ul></section>
+ <a class="btn" href="#home">ホームへ</a>`}
+};
+const asks=()=>store.get(who+"-ask",[]);
+
+const app=document.getElementById("app");
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+function render(){
+ let v=location.hash.slice(1);if(!V[v])v="home";
+ app.innerHTML=whoBar()+V[v]();
+ for(const b of document.querySelectorAll(".who button"))b.setAttribute("aria-pressed",b.dataset.p===who);
+ const gn=$("gn"),gb=$("gb"),mf=$("mf"),mdone=$("mdone"),af=$("af");
+ if(gn)gn.onclick=()=>{store.set(who+"-gstep",gstep()+1);render();scrollTo(0,0)};
+ if(gb)gb.onclick=()=>{store.set(who+"-gstep",Math.max(0,Math.min(gstep(),GUIDE.length)-1));render()};
+ if(mdone)mdone.onclick=()=>{store.set(who+"-memodone",!store.get(who+"-memodone",false));render()};
+ if(mf){$("md").value=today();
+  mf.onsubmit=e=>{e.preventDefault();const m=memo();m.push({d:$("md").value,n:$("mn").value.trim(),k:$("mk").value,w:$("mw").value,p:$("mp").value,q:$("mq").checked,a:Number($("ma").value)});store.set(who+"-memo",m);render()}}
+ if(af)af.onsubmit=e=>{e.preventDefault();const t=$("at").value.trim();if(!t)return;const a=asks();a.push({t,d:today()});store.set(who+"-ask",a);render()};
+}
+app.addEventListener("click",e=>{
+ const it=e.target.closest(".item");if(it){toggle(it.dataset.k,+it.dataset.i);return}
+ const del=e.target.closest("[data-del]");if(del){askDel=del.dataset.del;render();return}
+ const yes=e.target.closest("[data-yes]");if(yes){const[k,i]=yes.dataset.yes.split(":");const list=k==="memo"?memo():asks();list.splice(+i,1);store.set(who+"-"+k,list);askDel="";render();return}
+ if(e.target.closest("[data-keep]")){askDel="";render()}
+});
+app.addEventListener("keydown",e=>{const it=e.target.closest(".item");if(it&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggle(it.dataset.k,+it.dataset.i)}});
+for(const b of document.querySelectorAll(".who button"))b.onclick=()=>{who=b.dataset.p;askDel="";store.set("who",who);render()};
+addEventListener("hashchange",()=>{askDel="";render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
