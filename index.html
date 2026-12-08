@@ -27,7 +27,13 @@ a{color:inherit}
 <body>
 
 <style>
-header{max-width:560px;margin:auto;padding:4px 20px 0}
+header{max-width:560px;margin:auto;padding:calc(4px + env(safe-area-inset-top)) 20px 0}
+.hd{position:sticky;top:0;z-index:20;background:#fffaf0;border-bottom:3px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 12px;margin-top:18px}
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:6px;background:var(--yel)}
+.hd>div{max-width:560px;margin:auto;display:grid;grid-template-columns:96px 1fr 96px;align-items:center;gap:8px}
+.hd .back{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 6px;border:3px solid var(--line);border-radius:14px;background:#fff;font-weight:900;font-size:15px;cursor:pointer;width:max-content}
+.hd .rb{justify-self:center;background:var(--pink);color:#fff;font-size:17px;font-weight:900;padding:6px 18px;border-radius:6px;box-shadow:0 0 0 3px #fff,0 3px 0 3px #c9455a;white-space:nowrap;line-height:1.5}
+.hd img{justify-self:end;width:46px;height:46px;object-fit:contain}
 .logo{display:block}
 .logo img{display:block;width:100%;height:auto;margin:0 0 8px}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border:3px solid var(--line);border-radius:999px;padding:4px}
@@ -174,6 +180,7 @@ footer{max-width:560px;margin:auto;text-align:center;font-size:14px;color:var(--
 .dl small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--sub);line-height:1.4}
 .dl.soon{background:#fff0f2}
 </style>
+<div class="hd" id="hd"></div>
 <main id="app" aria-live="polite"></main>
 <aside class="dl" id="dl" aria-live="polite"></aside>
 <footer>マイナンバー・暗証番号はこのアプリに保存しません。チェックとメモは、このスマホの中だけに残ります。</footer>
@@ -264,7 +271,11 @@ function progress(){
 const PIN=["数字4けたは、3回つづけてまちがえるとロックされる","英数字は、5回つづけてまちがえるとロックされる","わからないときは何度も試さず、いったん止めて相談する"];
 const DAD=["お父さんのカードを使う","振込先は、お父さん名義の口座にする","お父さん本人の申告として送る","お母さんの分と混ざらないように、一人ずつ最後まで進める"];
 const ASKLIST=["お父さんの医療費を、お母さんの申告に入れてよいか迷ったとき","医療費を誰が払ったのか、はっきりしないとき","医療費控除と「セルフメディケーション税制」のどちらにするか迷ったとき","年金のほかにも収入があるとわかったとき","介護サービスの費用が、医療費控除に入るかわからないとき","源泉徴収票の金額と、取り込まれた金額がちがうとき","税金が戻るのか、住民税がどうなるのかわからないとき","前に出した申告を直したいとき"];
-const whoBar=()=>`<div class="whois">いまは <b>${P[who]}</b> の申告です</div>`;
+const whoBar=()=>"";
+const stack=[location.hash.slice(1)||"home"];
+function header(v){const el=$("hd");if(!el)return;
+ el.innerHTML=`<div>${v==="home"?"<span></span>":`<button class="back" id="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button>`}<span class="rb">${P[who]}の申告</span><img src="st/house.png" alt=""></div>`;
+ const bk=$("bk");if(bk)bk.onclick=()=>{if(stack.length>1){history.back()}else{location.hash="home"}};}
 const dadTip=()=>who==="dad"?tip(box("お父さんの申告のときは",DAD),"st/idea","warn"):"";
 const confirmRow=(key,label)=>`<div class="row ask" style="grid-template-columns:1fr"><span>${label} を消しますか？</span><div class="nav"><button class="btn" data-keep>消さない</button><button class="btn main" data-yes="${key}">消す</button></div></div>`;
 const V={
@@ -384,7 +395,8 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 function render(){
  let v=location.hash.slice(1);if(!V[v])v="home";
  if(window.speechSynthesis&&speaking){speechSynthesis.cancel();speaking=false}
- app.innerHTML=whoBar()+readBtn()+V[v]();
+ header(v);
+ app.innerHTML=readBtn()+V[v]();
  $("rd").onclick=readPage;
  if(v==="photos")loadPhotos();
  const pf=$("pf");if(pf)pf.onchange=async()=>{const f=pf.files&&pf.files[0];pf.value="";if(!f)return;try{await DB.add({who,label:$("pl").value,blob:f,date:today()});toast("保存しました");loadPhotos()}catch(e){toast("保存できませんでした")}};
@@ -409,7 +421,7 @@ app.addEventListener("click",e=>{
 });
 app.addEventListener("keydown",e=>{const it=e.target.closest(".item");if(it&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggle(it.dataset.k,+it.dataset.i)}});
 for(const b of document.querySelectorAll(".who button"))b.onclick=()=>{who=b.dataset.p;askDel="";store.set("who",who);render()};
-addEventListener("hashchange",()=>{askDel="";render();deadline();scrollTo(0,0)});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1)||"home";if(stack.length>1&&stack[stack.length-2]===h)stack.pop();else stack.push(h);askDel="";render();deadline();scrollTo(0,0)});
 let ocrWorker=null;
 function loadOCR(){
  if(window.Tesseract)return Promise.resolve();
