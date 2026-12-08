@@ -104,6 +104,27 @@ h2{font-size:28px}
 .ost details{margin-top:8px;font-size:14px}
 .ost pre{white-space:pre-wrap;background:#fffaf0;border-radius:12px;padding:10px;font-size:13px;max-height:220px;overflow:auto}
 input.filled{background:#fff8d6}
+.rd{min-height:48px;gap:8px;font-size:16px;font-weight:700;background:#fffaf0;border-style:dashed}
+.rd.on{background:var(--yel);border-style:solid}
+.cal{gap:8px}.cal img{width:40px;height:40px;object-fit:contain}
+.sum{display:grid;gap:14px}
+.sumrow{border-top:2px dashed #e2cdb8;padding-top:14px;display:grid;gap:10px}
+.sumtop{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sumtop small{color:var(--sub);font-size:13px}
+.tag2{background:#fff1b3;border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
+.cp{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cp b{font-size:22px;white-space:nowrap}
+.btn.sm{min-height:44px;font-size:14px;padding:4px 12px;flex:none;border-width:2px}
+.plist{display:grid;gap:12px}
+.ph{display:grid;grid-template-columns:88px 1fr 44px;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px}
+.phimg{padding:0;border:0;background:none;cursor:pointer}
+.ph img{width:88px;height:88px;object-fit:cover;border-radius:10px;display:block}
+.ph small{display:block;color:var(--sub);font-size:13px}
+.ph .x{min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:900}
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(40,20,10,.92);overflow:auto;padding:12px;display:grid;gap:12px;align-content:start}
+.viewer img{width:100%;height:auto;border-radius:8px;background:#fff}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.on{opacity:1}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:18px;border:3px solid var(--line);background:#fff;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;text-align:center;padding:6px 10px}
 .btn.main{background:var(--pink);color:#fff;box-shadow:0 4px 0 #d1404f;border-color:var(--pink)}
@@ -254,12 +275,14 @@ home(){
  <nav class="menu">${STEPS.map((s,i)=>{const d=isDone(s.id),[a,b]=status(s.id);
   const st=d?`<span class="st ok">できた</span>`:i===n?`<span class="st now">いまここ</span>`:`<span class="st">${s.id==="memo"?yen(memoTotal()):a+"/"+b}</span>`;
   return `<a href="#${s.id}" class="${i===n?"now":""}"><span class="num c${i+1}${d?" done":""}">${d?"✓":i+1}</span><span><b>${s.name}</b><small>${s.sub}</small></span>${st}</a>`}).join("")}
-  <a href="#ask" class="askcard"><span class="num c6">?</span><span><b>わからないことメモ</b><small>あとで税理士さんに聞くこと</small></span><span class="st">${q}件</span></a></nav>`},
+  <a href="#ask" class="askcard"><span class="num c6">?</span><span><b>わからないことメモ</b><small>あとで税理士さんに聞くこと</small></span><span class="st">${q}件</span></a></nav>
+ <a class="btn cal" href="ouchi-shinkoku.ics"><img src="st/calendar.png" alt="">予定をiPhoneのカレンダーに入れる</a>
+ ${ul(["1月15日：書類が届いたか確認","2月16日：申告をする日（目安）","3月8日：締切まであと1週間"])}`},
 prep(){return `<h2>1. はじめの準備</h2><p class="lead">${P[who]}の分。終わったところを押して印を付けます。</p>
  ${say("ここは一回だけ！あわてなくて大丈夫だよ。","st/books")}${dadTip()}${checklist("prep",PREP)}
  ${tip(box("暗証番号に気をつけてね",["紙やこのアプリには書かない",...PIN]),"st/idea","warn")}${nav("home","docs","次は書類チェック")}`},
 docs(){return `<h2>2. 書類チェック</h2><p class="lead">${P[who]}の書類。手元にそろったら押します。</p>
- ${say("郵便で届くものもあるよ。届いたら印を付けてね。","st/mail")}${checklist("docs",DOCS)}${nav("prep","guide","次は申告の道案内")}`},
+ ${say("郵便で届くものもあるよ。届いたら印を付けてね。","st/mail")}${checklist("docs",DOCS)}<a class="btn" href="#photos">届いた書類の写真を保存する・見る</a>${nav("prep","guide","次は申告の道案内")}`},
 guide(){
  const g0=gstep(),s=Math.min(g0,GUIDE.length-1),g=GUIDE[s],fin=g0>=GUIDE.length,card=/カード/.test(g[1].join(""));
  return `<h2>3. 申告の道案内</h2><p class="lead">${P[who]}の申告。このページと国税庁のページを行ったり来たりします。</p>
@@ -269,7 +292,7 @@ guide(){
  <div class="dots">${GUIDE.map((_,i)=>`<i class="${i<g0||i===s?"on":""}"></i>`).join("")}</div></div>
  ${card&&!fin?tip(box("暗証番号に気をつけてね",PIN),"st/idea","warn"):""}
  <div class="nav"><button class="btn" id="gb" ${g0===0?"disabled":""}>ひとつ前へ</button>${fin?`<a class="btn main" href="#done">おわったら へ</a>`:`<button class="btn main" id="gn">できた！</button>`}</div>
- <a class="btn" href="#ask">わからないことをメモする</a>
+ <div class="nav"><a class="btn" href="#photos">書類の写真を見る</a><a class="btn" href="#ask">わからないことメモ</a></div>
  ${tip("画面の言葉は、年によって少し変わることがあります。似た言葉のボタンを選んでね。","st/question")}`},
 memo(){
  const m=memo(),fin=store.get(who+"-memodone",false);
@@ -292,6 +315,7 @@ memo(){
  <div class="card total"><b>合計</b><img src="st/money.png" alt=""><span>${yen(memoTotal())}</span></div>
  <div class="rows">${m.length?m.map((r,i)=>askDel==="memo:"+i?confirmRow("memo:"+i,`「${esc(r.n)}」${yen(r.a)}`):`<div class="row"><div>${esc(r.d)}　${esc(r.n)}<br><small>${esc(r.k)}${r.w?`／${P[r.w]||""}の医療費・${P[r.p]||""}が払った`:""}</small>${r.q?`<br><span class="tag">入るかわからない</span>`:""}</div><span class="yen">${yen(r.a)}</span><button data-del="memo:${i}" aria-label="${esc(r.n)}のメモを消す">✕</button></div>`).join(""):`<div class="empty"><img src="st/sleep.png" alt="">まだメモはありません</div>`}</div>
  <button class="btn ${fin?"":"main"}" id="mdone">${fin?"メモの書き足しを再開する":"メモはこれでおしまい"}</button>
+ ${sumBlock(m)}
  <div class="note">申告の「足りない分を入れる」で、このメモを見ながら入力します。領収書は捨てずにとっておいてね。</div>`},
 done(){return `<h2>5. おわったら</h2><p class="lead">${P[who]}の申告のあとにやること。</p>
  ${say("おつかれさま！よくがんばったね。控えの保存をわすれずにね。","st/printer")}${checklist("done",DONE)}
@@ -304,8 +328,54 @@ ask(){
  <button class="btn sub" type="submit">メモに追加</button></form>
  <div class="rows">${a.length?a.map((r,i)=>askDel==="ask:"+i?confirmRow("ask:"+i,"このメモ"):`<div class="row"><div>${esc(r.t)}<br><small>${esc(r.d)}</small></div><span></span><button data-del="ask:${i}" aria-label="このメモを消す">✕</button></div>`).join(""):`<div class="empty"><img src="st/sleep.png" alt="">まだメモはありません</div>`}</div>
  <section class="card"><h3 class="h3">こんなときは、税理士さんに聞こう</h3><ul class="asklist">${ASKLIST.map(t=>`<li>${t}</li>`).join("")}</ul></section>
- <a class="btn" href="#home">ホームへ</a>`}
+ <a class="btn" href="#home">ホームへ</a>`},
+photos(){
+ return `<h2>書類の写真</h2><p class="lead">${P[who]}の書類の写真。申告のとき、金額を見くらべるのに使います。</p>
+ ${say("届いた書類は、ここに撮っておくと安心だよ。","st/mail")}
+ <section class="card ocr"><label>どの書類？<select id="pl">${DOCS.map(d=>`<option>${esc(fill(d[0]))}</option>`).join("")}<option>その他</option></select></label>
+ <label class="btn main ocrbtn" for="pf">書類を撮って保存する</label><input type="file" id="pf" accept="image/*" class="vh">
+ ${ul(["写真はこのスマホの中だけに保存される","Safariの履歴やデータを消すと、写真も消える","紙の書類は捨てずにとっておく"])}</section>
+ <div id="plist" class="plist"><div class="empty">読み込み中…</div></div>
+ <a class="btn" href="#docs">書類チェックへもどる</a>`}
 };
+function sumBlock(m){
+ if(!m.length)return "";
+ const g={};for(const r of m){const w=r.w||who,k=`${w}|${r.n}|${r.k}`;(g[k]=g[k]||{w,n:r.n,k:r.k,a:0,c:0}).a+=Number(r.a||0);g[k].c++}
+ const list=Object.values(g);
+ return `<section class="card sum"><b class="bt">申告画面に入れる数字</b>
+ ${ul(["申告画面では、病院・薬局ごとにまとめて入れる","「コピー」を押して、申告画面に貼り付けられる"])}
+ ${list.map(x=>`<div class="sumrow"><div class="sumtop"><span class="tag2">${P[x.w]||""}の医療費</span><span class="tag2">${esc(x.k)}</span><small>${x.c}件分</small></div>
+ <div class="cp"><span>${esc(x.n)}</span><button class="btn sm" data-copy="${esc(x.n)}">名前をコピー</button></div>
+ <div class="cp"><b>${yen(x.a)}</b><button class="btn sm" data-copy="${x.a}">金額をコピー</button></div></div>`).join("")}</section>`;
+}
+const DB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((ok,ng)=>{try{const r=indexedDB.open("ouchi",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>{this.db=r.result;ok(this.db)};r.onerror=()=>ng(r.error)}catch(e){ng(e)}})},
+ async tx(mode,fn){const db=await this.open();return new Promise((ok,ng)=>{const t=db.transaction("photos",mode),st=t.objectStore("photos");const res=fn(st);t.oncomplete=()=>ok(res&&res.result);t.onerror=()=>ng(t.error)})},
+ add(o){return this.tx("readwrite",st=>st.add(o))},all(){return this.tx("readonly",st=>st.getAll())},del(id){return this.tx("readwrite",st=>st.delete(id))}};
+let purls=[];
+async function loadPhotos(){
+ const el=$("plist");if(!el)return;
+ purls.forEach(u=>URL.revokeObjectURL(u));purls=[];
+ try{const all=(await DB.all()).filter(x=>x.who===who);
+  if(!$("plist"))return;
+  el.innerHTML=all.length?all.reverse().map(x=>{const u=URL.createObjectURL(x.blob);purls.push(u);
+   return askDel==="photo:"+x.id?confirmRow("photo:"+x.id,`「${esc(x.label)}」の写真`):`<div class="ph"><button class="phimg" data-view="${u}" aria-label="${esc(x.label)}の写真を大きく見る"><img src="${u}" alt=""></button><div><b>${esc(x.label)}</b><small>${esc(x.date)}</small></div><button class="x" data-del="photo:${x.id}" aria-label="この写真を消す">✕</button></div>`}).join("")
+   :`<div class="empty"><img src="st/sleep.png" alt="">まだ写真はありません</div>`;
+ }catch(e){el.innerHTML=`<div class="empty">写真を保存できない設定のようです（プライベートブラウズなど）。</div>`}
+}
+function viewer(u){const v=document.createElement("div");v.className="viewer";v.innerHTML=`<button class="btn main">とじる</button><img src="${u}" alt="書類の写真">`;v.querySelector("button").onclick=()=>v.remove();document.body.appendChild(v)}
+let toastT;function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1800)}
+let speaking=false;
+function readPage(){
+ const ss=window.speechSynthesis;if(!ss){toast("このスマホでは読み上げが使えません");return}
+ if(speaking){ss.cancel();speaking=false;setRead();return}
+ const parts=[...app.querySelectorAll("h2,.lead,.say,.prog small,.step h3,.step li,.item b,.item li,.warn .bt,.warn li,.menu .now b")].map(e=>e.textContent.trim()).filter(Boolean);
+ if(!parts.length)return;
+ const u=new SpeechSynthesisUtterance(parts.join("。 ").replace(/／/g,"、"));u.lang="ja-JP";u.rate=0.9;
+ const vj=ss.getVoices().find(v=>/ja/i.test(v.lang));if(vj)u.voice=vj;
+ u.onend=u.onerror=()=>{speaking=false;setRead()};ss.cancel();ss.speak(u);speaking=true;setRead();
+}
+function setRead(){const b=$("rd");if(b){b.querySelector("span").textContent=speaking?"読み上げを止める":"ミミちゃんが読み上げる";b.classList.toggle("on",speaking)}}
+const readBtn=()=>`<button class="btn rd" id="rd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg><span>ミミちゃんが読み上げる</span></button>`;
 const asks=()=>store.get(who+"-ask",[]);
 
 const app=document.getElementById("app");
@@ -313,7 +383,11 @@ const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 function render(){
  let v=location.hash.slice(1);if(!V[v])v="home";
- app.innerHTML=whoBar()+V[v]();
+ if(window.speechSynthesis&&speaking){speechSynthesis.cancel();speaking=false}
+ app.innerHTML=whoBar()+readBtn()+V[v]();
+ $("rd").onclick=readPage;
+ if(v==="photos")loadPhotos();
+ const pf=$("pf");if(pf)pf.onchange=async()=>{const f=pf.files&&pf.files[0];pf.value="";if(!f)return;try{await DB.add({who,label:$("pl").value,blob:f,date:today()});toast("保存しました");loadPhotos()}catch(e){toast("保存できませんでした")}};
  for(const b of document.querySelectorAll(".who button"))b.setAttribute("aria-pressed",b.dataset.p===who);
  const gn=$("gn"),gb=$("gb"),mf=$("mf"),mdone=$("mdone"),af=$("af");
  if(gn)gn.onclick=()=>{store.set(who+"-gstep",gstep()+1);render();scrollTo(0,0)};
@@ -326,9 +400,12 @@ function render(){
 }
 app.addEventListener("click",e=>{
  const it=e.target.closest(".item");if(it){toggle(it.dataset.k,+it.dataset.i);return}
- const del=e.target.closest("[data-del]");if(del){askDel=del.dataset.del;render();return}
- const yes=e.target.closest("[data-yes]");if(yes){const[k,i]=yes.dataset.yes.split(":");const list=k==="memo"?memo():asks();list.splice(+i,1);store.set(who+"-"+k,list);askDel="";render();return}
- if(e.target.closest("[data-keep]")){askDel="";render()}
+ const cp=e.target.closest("[data-copy]");if(cp){const t=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("コピーしました")).catch(()=>toast("コピーできませんでした"));return}
+ const vw=e.target.closest("[data-view]");if(vw){viewer(vw.dataset.view);return}
+ const del=e.target.closest("[data-del]");if(del){askDel=del.dataset.del;if(askDel.startsWith("photo:"))loadPhotos();else render();return}
+ const yes=e.target.closest("[data-yes]");if(yes&&yes.dataset.yes.startsWith("photo:")){DB.del(Number(yes.dataset.yes.split(":")[1])).then(()=>{askDel="";loadPhotos()});return}
+ if(yes){const[k,i]=yes.dataset.yes.split(":");const list=k==="memo"?memo():asks();list.splice(+i,1);store.set(who+"-"+k,list);askDel="";render();return}
+ if(e.target.closest("[data-keep]")){const ph=String(askDel).startsWith("photo:");askDel="";ph?loadPhotos():render()}
 });
 app.addEventListener("keydown",e=>{const it=e.target.closest(".item");if(it&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggle(it.dataset.k,+it.dataset.i)}});
 for(const b of document.querySelectorAll(".who button"))b.onclick=()=>{who=b.dataset.p;askDel="";store.set("who",who);render()};
