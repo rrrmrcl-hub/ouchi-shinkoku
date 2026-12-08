@@ -86,7 +86,12 @@ h2{font-size:28px}
 .box{width:40px;height:40px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:24px;background:#fff}
 .item.ok .box{background:var(--ok);color:#fff;border-color:var(--okink)}
 .item b{display:block;font-size:19px;line-height:1.5;margin-bottom:4px}
-.item span{font-size:16px;color:var(--sub);line-height:1.8}
+.do{list-style:disc;margin:0;padding:0 0 0 1.25em;display:grid;gap:6px;font-size:16px;line-height:1.7;color:var(--sub)}
+.do li::marker{color:var(--pink)}
+.do.steps{font-size:18px;color:var(--ink);gap:10px;padding-left:1.6em;list-style:decimal}
+.do.steps li::marker{font-weight:900}
+.warn .do{color:var(--ink);font-weight:500}
+.bt{display:block;margin-bottom:8px}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:18px;border:3px solid var(--line);background:#fff;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;text-align:center;padding:6px 10px}
 .btn.main{background:var(--pink);color:#fff;box-shadow:0 4px 0 #d1404f;border-color:var(--pink)}
@@ -148,41 +153,41 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const yen=n=>Number(n||0).toLocaleString("ja-JP")+"円";
 
 const PREP=[
- ["マイナンバーカードを用意する","{w}のカードと、2つの暗証番号（数字4けた／英数字6〜16文字）を確認します。暗証番号はメモに書かず、覚えておきます。数字4けたは3回、英数字は5回つづけてまちがえるとロックされるので、わからないときは何度も試さないでね。"],
- ["iPhoneに「マイナポータル」を入れる","App Storeで「マイナポータル」と検索して入れます。一度入れれば、お父さんの分も同じアプリで使えます。"],
- ["{w}のカードでログインする","カードをiPhoneの上の方に当てて読み取ります。{d}"],
- ["「確定申告の事前準備」を開く","マイナポータルのメニューから選び、もらいたい書類にチェックを付けます（年金の源泉徴収票、医療費、生命保険・地震保険、社会保険など）。"],
- ["e-Tax・ねんきんネットとつなぐ","書類の情報を自動で取り込めるように、画面の案内どおりに「連携」を押していきます。保険会社の書類は「民間送達サービス」とつなぐと届きます（対応している保険会社だけ）。"],
- ["準備おわり！","一度設定すると、来年も使えることが多いです。カードを新しくしたときなどは、設定をもう一度確認してね。"]
+ ["マイナンバーカードを用意する",["{w}のカードを手元に出す","暗証番号を2つ確認する（数字4けた／英数字6〜16文字）","暗証番号はメモに書かず、覚えておく","わからないときは、何度も試さない（ロックされるため）"]],
+ ["iPhoneに「マイナポータル」を入れる",["App Storeを開く","「マイナポータル」と検索して入れる","お父さんの分も、同じアプリで使える"]],
+ ["{w}のカードでログインする",["マイナポータルを開いて「ログイン」を押す","{d}","カードをiPhoneの上の方に当てて読み取る"]],
+ ["「確定申告の事前準備」を開く",["マイナポータルのメニューから選ぶ","もらいたい書類にチェックを付ける（年金の源泉徴収票、医療費、生命保険・地震保険、社会保険など）"]],
+ ["e-Tax・ねんきんネットとつなぐ",["画面の案内どおりに「連携」を押していく","保険会社の書類は「民間送達サービス」とつなぐ（対応している保険会社だけ）"]],
+ ["準備おわり！",["一度設定すると、来年も使えることが多い","カードを新しくしたときなどは、設定をもう一度確認する"]]
 ];
 const DOCS=[
- ["公的年金等の源泉徴収票","1月ごろ、年金機構などから届きます。マイナポータルで取り込めます。"],
- ["生命保険料控除証明書","10〜11月ごろ、保険会社から届きます。電子で取り込めない場合は紙を手元に。"],
- ["地震保険料控除証明書","地震保険に入っている場合だけ。"],
- ["健康保険・介護保険の保険料","年金から引かれている保険料は、源泉徴収票で確認します。ほかに自分で払った保険料（口座振替や納付書の分）があれば、その金額も市役所からの通知などで確認します。"],
- ["医療費の領収書（1月〜12月分）","マイナポータルで取り込めない分（整骨院、はり・きゅう、交通費など）は「医療費メモ」に書いておきます。"],
- ["{w}本人の銀行口座","税金が戻るときの振込先（申告する人本人の名義）。銀行名・支店名・口座番号がわかる通帳かキャッシュカード。"],
- ["マイナンバーカード","申告の最初と、送信の最後に読み取ります。"]
+ ["公的年金等の源泉徴収票",["1月ごろ、年金機構などから届く","マイナポータルで取り込める"]],
+ ["生命保険料控除証明書",["10〜11月ごろ、保険会社から届く","電子で取り込めない場合は、紙を手元に置く"]],
+ ["地震保険料控除証明書",["地震保険に入っている場合だけ"]],
+ ["健康保険・介護保険の保険料",["年金から引かれている分は、源泉徴収票で確認する","自分で払った分（口座振替・納付書）があれば、市役所からの通知で金額を確認する"]],
+ ["医療費の領収書（1月〜12月分）",["1年分を1か所に集める","取り込めない分（整骨院、はり・きゅう、交通費など）は「医療費メモ」に書く"]],
+ ["{w}本人の銀行口座",["税金が戻るときの振込先になる","申告する人本人の名義の口座を使う","通帳かキャッシュカードを用意する"]],
+ ["マイナンバーカード",["申告の最初と、送信の最後に読み取る"]]
 ];
 const GUIDE=[
- ["申告のページを開く","Safariで国税庁の「確定申告書等作成コーナー」を開きます。","<a class='ext' href='https://www.keisan.nta.go.jp/' target='_blank' rel='noopener'>確定申告書等作成コーナーを開く</a>"],
- ["「作成開始」を押す","提出方法は「e-Tax」で、マイナンバーカードを使う方法を選びます。"],
- ["「所得税」を選ぶ","年金の申告は「所得税」です。"],
- ["書類の情報を自動で取り込む","「マイナポータル連携」を「利用する」にして、{w}のカードを読み取り、数字4けたの暗証番号を入れます。{d}"],
- ["取り込まれた中身を見る","年金・保険・医療費の金額が自動で入ります。ただし、全部が取り込まれるわけではありません。手元の書類と見くらべて、足りないものを確かめます。"],
- ["質問に答える","収入は「年金だけ」として答えていきます。わからない質問は、無理に進めず「わからないことメモ」に書いておきます。"],
- ["足りない分を入れる","自動で入らなかった医療費（医療費メモの分）や、紙の証明書の金額を入れます。"],
- ["計算結果をたしかめる","戻ってくる金額などが出ます。迷ったら、ここまでの入力を保存して（「入力データを一時保存する」ボタン）、税理士さんに相談します。"],
- ["住民税と口座を入れる","税金が戻るときの振込先に、{w}本人名義の口座を入れます。"],
- ["送信する","もう一度カードを読み取り、送信用の暗証番号（英数字）を入れて送信します。"],
- ["送れたか確かめる","送信のあとに出る「送信結果」の画面で、送れたことを確認します。控えを保存しただけでは、送れたかどうかはわかりません。"],
- ["控えを保存する","送信のあとに出る「申告書の控え」（PDF）を必ず保存します。"]
+ ["申告のページを開く",["Safariを開く","下のボタンから「確定申告書等作成コーナー」を開く"],"<a class='ext' href='https://www.keisan.nta.go.jp/' target='_blank' rel='noopener'>確定申告書等作成コーナーを開く</a>"],
+ ["「作成開始」を押す",["「作成開始」を押す","提出方法は「e-Tax」を選ぶ","マイナンバーカードを使う方法を選ぶ"]],
+ ["「所得税」を選ぶ",["「所得税」を選ぶ（年金の申告は所得税）"]],
+ ["書類の情報を自動で取り込む",["「マイナポータル連携」を「利用する」にする","{d}","{w}のカードを読み取る","数字4けたの暗証番号を入れる"]],
+ ["取り込まれた中身を見る",["年金・保険・医療費の金額が自動で入る","手元の書類と金額を見くらべる","足りないものがないか確かめる（全部は取り込まれない）"]],
+ ["質問に答える",["収入は「年金だけ」として答える","わからない質問は、無理に進めない","「わからないことメモ」に書いておく"]],
+ ["足りない分を入れる",["医療費メモを見ながら、自動で入らなかった医療費を入れる","紙の証明書の金額を入れる"]],
+ ["計算結果をたしかめる",["戻ってくる金額などを確認する","迷ったら「入力データを一時保存する」ボタンで保存する","税理士さんに相談する"]],
+ ["住民税と口座を入れる",["住民税の質問に答える","振込先に、{w}本人名義の口座を入れる"]],
+ ["送信する",["もう一度カードを読み取る","送信用の暗証番号（英数字）を入れる","送信する"]],
+ ["送れたか確かめる",["送信のあとに出る「送信結果」の画面を見る","送れたことを確認する","控えを保存しただけでは、送れたかはわからない"]],
+ ["控えを保存する",["「申告書の控え」（PDF）を開く","iPhoneの「ファイル」に保存する"]]
 ];
 const DONE=[
- ["送信できたことを確かめた","「送信結果」の画面で、受け付けられたことを確認しました。"],
- ["申告書の控え（PDF）を保存した","iPhoneの「ファイル」に保存しておきます。"],
- ["領収書をしまっておく","医療費控除に使った領収書は、申告期限から5年間、自宅で保管します。"],
- ["税理士さんに見てもらうものをまとめた","控えのPDFと、「わからないことメモ」。"]
+ ["送信できたことを確かめた",["「送信結果」の画面で、受け付けられたことを確認した"]],
+ ["申告書の控え（PDF）を保存した",["iPhoneの「ファイル」に保存した"]],
+ ["領収書をしまっておく",["医療費控除に使った領収書を、自宅にしまう","申告期限から5年間、保管する"]],
+ ["税理士さんに見てもらうものをまとめた",["控えのPDF","「わからないことメモ」"]]
 ];
 const STEPS=[
  {id:"prep",name:"はじめの準備",sub:"マイナンバーカードで一回だけ"},
@@ -191,7 +196,9 @@ const STEPS=[
  {id:"memo",name:"医療費メモ",sub:"病院・薬局で払ったお金"},
  {id:"done",name:"おわったら",sub:"控えの保存と相談"}
 ];
-const fill=s=>s.replaceAll("{w}",P[who]).replaceAll("{d}",who==="dad"?"お父さんの分のときは、一度ログアウトしてからお父さんのカードを当てます。":"");
+const fill=s=>s.replaceAll("{w}",P[who]).replaceAll("{d}",who==="dad"?"（お父さんの分）先にログアウトして、お父さんのカードに切りかえる":"");
+const ul=(arr,c="do")=>{const a=arr.map(fill).filter(Boolean);return a.length?`<ul class="${c}">${a.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""};
+const box=(title,arr)=>`<b class="bt">${title}</b>${ul(arr)}`;
 
 const checks=k=>store.get(who+"-"+k,[]);
 const gstep=()=>store.get(who+"-gstep",0);
@@ -210,7 +217,7 @@ const nowIdx=()=>{const i=STEPS.findIndex(s=>!isDone(s.id));return i};
 function toggle(k,i){const a=checks(k);const j=a.indexOf(i);j<0?a.push(i):a.splice(j,1);store.set(who+"-"+k,a);render()}
 const say=(t,p="st/calc")=>`<div class="mimi"><img src="${p}.png" alt=""><div class="say">${t}</div></div>`;
 const tip=(t,p,c="note")=>`<div class="${c} tip"><div>${t}</div><img src="${p}.png" alt=""></div>`;
-function checklist(k,items){const a=checks(k);return `<ul class="list">${items.map((it,i)=>{const ok=a.includes(i);return `<li class="item${ok?" ok":""}" tabindex="0" role="checkbox" aria-checked="${ok}" data-k="${k}" data-i="${i}"><div class="box">${ok?"✓":""}</div><div><b>${esc(fill(it[0]))}</b><span>${esc(fill(it[1]))}</span></div></li>`}).join("")}</ul>`}
+function checklist(k,items){const a=checks(k);return `<ul class="list">${items.map((it,i)=>{const ok=a.includes(i);return `<li class="item${ok?" ok":""}" tabindex="0" role="checkbox" aria-checked="${ok}" data-k="${k}" data-i="${i}"><div class="box">${ok?"✓":""}</div><div><b>${esc(fill(it[0]))}</b>${ul(it[1])}</div></li>`}).join("")}</ul>`}
 const nav=(prev,next,nl)=>`<div class="nav"><a class="btn" href="#${prev}">もどる</a><a class="btn main" href="#${next}">${nl}</a></div>`;
 function progress(){
  const n=nowIdx(),cnt=STEPS.filter(s=>isDone(s.id)).length;
@@ -219,11 +226,11 @@ function progress(){
  <div class="bar">${STEPS.map((s,i)=>`<i class="${isDone(s.id)?"ok":i===n?"now":""}" title="${s.name}"></i>`).join("")}</div><small>${msg}</small></section>`;
 }
 
-const PIN="数字4けたは3回、英数字は5回つづけてまちがえると、カードがロックされます。わからないときは何度も試さず、いったん止めて相談してね。";
-const DAD="お父さんの申告では、<b>お父さんのカード</b>と<b>お父さん名義の口座</b>を使い、お父さん本人の申告として送ります。お母さんの分と混ざらないように、一人ずつ最後まで進めてね。";
+const PIN=["数字4けたは、3回つづけてまちがえるとロックされる","英数字は、5回つづけてまちがえるとロックされる","わからないときは何度も試さず、いったん止めて相談する"];
+const DAD=["お父さんのカードを使う","振込先は、お父さん名義の口座にする","お父さん本人の申告として送る","お母さんの分と混ざらないように、一人ずつ最後まで進める"];
 const ASKLIST=["お父さんの医療費を、お母さんの申告に入れてよいか迷ったとき","医療費を誰が払ったのか、はっきりしないとき","医療費控除と「セルフメディケーション税制」のどちらにするか迷ったとき","年金のほかにも収入があるとわかったとき","介護サービスの費用が、医療費控除に入るかわからないとき","源泉徴収票の金額と、取り込まれた金額がちがうとき","税金が戻るのか、住民税がどうなるのかわからないとき","前に出した申告を直したいとき"];
 const whoBar=()=>`<div class="whois">いまは <b>${P[who]}</b> の申告です</div>`;
-const dadTip=()=>who==="dad"?tip(DAD,"st/idea","warn"):"";
+const dadTip=()=>who==="dad"?tip(box("お父さんの申告のときは",DAD),"st/idea","warn"):"";
 const confirmRow=(key,label)=>`<div class="row ask" style="grid-template-columns:1fr"><span>${label} を消しますか？</span><div class="nav"><button class="btn" data-keep>消さない</button><button class="btn main" data-yes="${key}">消す</button></div></div>`;
 const V={
 home(){
@@ -237,17 +244,17 @@ home(){
  ${tip("令和8年分の申告は、<b>2027年3月15日（月）</b>まで。税金が戻る申告なら、1月から出せます。","st/calendar")}`},
 prep(){return `<h2>1. はじめの準備</h2><p class="lead">${P[who]}の分。終わったところを押して印を付けます。</p>
  ${say("ここは一回だけ！あわてなくて大丈夫だよ。","st/books")}${dadTip()}${checklist("prep",PREP)}
- ${tip("暗証番号は、紙やこのアプリに書かないでね。"+PIN,"st/idea","warn")}${nav("home","docs","次は書類チェック")}`},
+ ${tip(box("暗証番号に気をつけてね",["紙やこのアプリには書かない",...PIN]),"st/idea","warn")}${nav("home","docs","次は書類チェック")}`},
 docs(){return `<h2>2. 書類チェック</h2><p class="lead">${P[who]}の書類。手元にそろったら押します。</p>
  ${say("郵便で届くものもあるよ。届いたら印を付けてね。","st/mail")}${checklist("docs",DOCS)}${nav("prep","guide","次は申告の道案内")}`},
 guide(){
- const g0=gstep(),s=Math.min(g0,GUIDE.length-1),g=GUIDE[s],fin=g0>=GUIDE.length,card=/カード/.test(g[1]);
+ const g0=gstep(),s=Math.min(g0,GUIDE.length-1),g=GUIDE[s],fin=g0>=GUIDE.length,card=/カード/.test(g[1].join(""));
  return `<h2>3. 申告の道案内</h2><p class="lead">${P[who]}の申告。このページと国税庁のページを行ったり来たりします。</p>
  ${say(fin?"申告、送れたね！控えの保存をわすれずにね。":s===GUIDE.length-1?"あと少し！控えを保存したら「できた！」を押してね。":"できたら「できた！」を押してね。",fin?"st/yay":"st/laptop")}
  ${dadTip()}
- <div class="card step"><div class="n">手順 ${s+1} / ${GUIDE.length}${fin?"（ぜんぶできた）":""}</div><h3>${esc(fill(g[0]))}</h3><p>${esc(fill(g[1]))}</p>${g[2]||""}
+ <div class="card step"><div class="n">手順 ${s+1} / ${GUIDE.length}${fin?"（ぜんぶできた）":""}</div><h3>${esc(fill(g[0]))}</h3>${ul(g[1],"do steps")}${g[2]||""}
  <div class="dots">${GUIDE.map((_,i)=>`<i class="${i<g0||i===s?"on":""}"></i>`).join("")}</div></div>
- ${card&&!fin?tip(PIN,"st/idea","warn"):""}
+ ${card&&!fin?tip(box("暗証番号に気をつけてね",PIN),"st/idea","warn"):""}
  <div class="nav"><button class="btn" id="gb" ${g0===0?"disabled":""}>ひとつ前へ</button>${fin?`<a class="btn main" href="#done">おわったら へ</a>`:`<button class="btn main" id="gn">できた！</button>`}</div>
  <a class="btn" href="#ask">わからないことをメモする</a>
  ${tip("画面の言葉は、年によって少し変わることがあります。似た言葉のボタンを選んでね。","st/question")}`},
@@ -256,7 +263,7 @@ memo(){
  const opt=v=>Object.keys(P).map(k=>`<option value="${k}"${k===v?" selected":""}>${P[k]}</option>`).join("");
  return `<h2>4. 医療費メモ</h2><p class="lead">病院・薬局で払ったお金のうち、マイナポータルで自動で入らない分だけ書きます。</p>
  ${say("整骨院、はり・きゅう、通院のタクシー代などをここに書いておこうね。","mimi/write")}
- ${tip("医療費控除は、<b>実際にお金を払った人</b>の申告で受けます。お父さんの医療費をお母さんの申告に入れてよいかは、税理士さんに確認してね。","st/question","warn")}
+ ${tip(box("医療費は、払った人の申告に入れる",["実際にお金を払った人の申告で、医療費控除を受ける","お父さんの医療費をお母さんの申告に入れてよいかは、税理士さんに確認する"]),"st/question","warn")}
  <form id="mf" class="card"><label>日付<input type="date" id="md" required></label>
  <label>病院・薬局の名前<input id="mn" required placeholder="例：さくら整骨院" autocomplete="off"></label>
  <label>種類<select id="mk"><option>診療・治療</option><option>医薬品購入</option><option>介護保険サービス</option><option>その他の医療費（交通費など）</option></select></label>
