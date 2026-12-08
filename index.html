@@ -409,16 +409,25 @@ async function loadPhotos(){
  }catch(e){el.innerHTML=`<div class="empty">写真を保存できない設定のようです（プライベートブラウズなど）。</div>`}
 }
 function viewer(u){const v=document.createElement("div");v.className="viewer";v.innerHTML=`<button class="btn main">とじる</button><img src="${u}" alt="書類の写真">`;v.querySelector("button").onclick=()=>v.remove();document.body.appendChild(v)}
-let toastT;function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1800)}
-let speaking=false;
+let toastT;function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),t.length>20?3500:1800)}
+let speaking=false,readQ=[],readTip=false;
+function speakNext(){
+ const ss=window.speechSynthesis;
+ if(!speaking||!readQ.length){speaking=false;setRead();return}
+ const u=new SpeechSynthesisUtterance(readQ.shift());u.lang="ja-JP";u.rate=0.9;
+ const vj=ss.getVoices().find(v=>/^ja/i.test(v.lang));if(vj)u.voice=vj;
+ u.onend=()=>speakNext();u.onerror=()=>{speaking=false;setRead()};
+ ss.speak(u);
+}
 function readPage(){
- const ss=window.speechSynthesis;if(!ss){toast("このスマホでは読み上げが使えません");return}
- if(speaking){ss.cancel();speaking=false;setRead();return}
- const parts=[...app.querySelectorAll("h2,.lead,.say,.prog small,.step h3,.step li,.item b,.item li,.warn .bt,.warn li,.menu .now b")].map(e=>e.textContent.trim()).filter(Boolean);
- if(!parts.length)return;
- const u=new SpeechSynthesisUtterance(parts.join("。 ").replace(/／/g,"、"));u.lang="ja-JP";u.rate=0.9;
- const vj=ss.getVoices().find(v=>/ja/i.test(v.lang));if(vj)u.voice=vj;
- u.onend=u.onerror=()=>{speaking=false;setRead()};ss.cancel();ss.speak(u);speaking=true;setRead();
+ const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){toast("このスマホでは読み上げが使えません");return}
+ if(speaking){speaking=false;readQ=[];ss.cancel();setRead();return}
+ const sel="h2,.lead,.nextmini small,.nextmini b,.roadhd b,.stop.now .lbl b,.say,.step .n,.step h3,.step li,.item b,.item li,.warn .bt,.warn li,.sum .bt";
+ readQ=[...app.querySelectorAll(sel)].map(e=>e.textContent.replace(/\s+/g," ").replace(/／/g,"、").trim()).filter(Boolean);
+ if(!readQ.length){toast("読み上げる文字がありません");return}
+ if(ss.speaking||ss.pending)ss.cancel();
+ speaking=true;setRead();speakNext();
+ if(!readTip){readTip=true;toast("音が出ないときは、iPhoneのマナーモードと音量を確認してね")}
 }
 function setRead(){const b=$("rd");if(b){b.querySelector("span").textContent=speaking?"読み上げを止める":"ミミちゃんが読み上げる";b.classList.toggle("on",speaking)}}
 const readBtn=()=>`<button class="btn rd" id="rd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg><span>ミミちゃんが読み上げる</span></button>`;
